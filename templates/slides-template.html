@@ -209,6 +209,46 @@
       background-repeat: no-repeat;
     }
 
+    /* ── Quote Slide ───────────────────────────────────── */
+
+    /* A quotation from someone other than Scripture, on that person's own
+       background (templates/quote-<slug>/quote.png). These are only the
+       defaults: each background's quote.css, scoped to .quote-<slug>, moves
+       the text box clear of the portrait, sets a text color that reads on
+       that image, and picks the attribution's corner.
+
+       .content is anchored at the top, not centered, so a quote split
+       across slides starts on the same line every time. The attribution is
+       pinned to a corner rather than following the text, so it stays put
+       while the quote continues onto the next slide. */
+    .quote-slide .content {
+      position: absolute;
+      top: 120px;
+      left: 100px;
+      width: 760px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      color: white;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.7), 0 0 24px rgba(0,0,0,0.5);
+    }
+
+    .quote-slide .quote-text {
+      font-size: 54px;
+      font-style: italic;
+      line-height: 1.35;
+    }
+
+    .quote-slide .quote-attribution {
+      position: absolute;
+      left: 100px;
+      bottom: 50px;
+      font-size: 40px;
+      letter-spacing: 0.05em;
+      color: rgba(255,255,255,0.88);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+
     /* ── Main Point Slide ──────────────────────────────── */
 
     .main-point-slide .content {

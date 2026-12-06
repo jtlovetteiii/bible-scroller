@@ -58,7 +58,7 @@ function findChrome() {
 // element, then renders each slide with html2canvas and assembles a contact
 // sheet. Results land in <pre id="check-slides-result"> as JSON for --dump-dom.
 function inPageCheck(opts) {
-  const TEXT = '.title, .series, .scripture-ref, .qualifier, .statement, .verse-text, .setup, .payoff, .verse-ref, .point, .section-label';
+  const TEXT = '.title, .series, .scripture-ref, .qualifier, .statement, .verse-text, .setup, .payoff, .verse-ref, .point, .section-label, .quote-text, .quote-attribution';
   // A statement split into .setup / .payoff is measured block by block; the
   // wrapper's height (two font sizes plus the rule) is not a line count.
   const isSplit = el => el.querySelector(':scope > .setup, :scope > .payoff');
@@ -87,6 +87,17 @@ function inPageCheck(opts) {
           problems.push(`Slide ${n}: "${short}" extends past the edge of the slide`);
         }
       });
+      // A quote's attribution is pinned to a corner, independent of the text,
+      // so a long slide of quote text can run into it.
+      const quote = slide.querySelector('.quote-text');
+      const attribution = slide.querySelector('.quote-attribution');
+      if (quote && attribution) {
+        const q = quote.getBoundingClientRect(), a = attribution.getBoundingClientRect();
+        const GAP = 24;
+        if (q.left < a.right + GAP && a.left < q.right + GAP && q.top < a.bottom + GAP && a.top < q.bottom + GAP) {
+          problems.push(`Slide ${n}: quote text runs into the attribution — split the quote across another slide`);
+        }
+      }
       const content = slide.querySelector('.content');
       if (content && content.scrollHeight > content.clientHeight + 1) {
         problems.push(`Slide ${n}: content is taller than the slide's text area (${content.scrollHeight}px > ${content.clientHeight}px)`);

@@ -1,0 +1,29 @@
+/* quote-william-bradford — quote slide overrides (see .quote-slide in
+ * slides-template.html). Tuned 2026-11-22.
+ *
+ * Background: Bradford's portrait on the right (hair from x ~1000 at the
+ * top), a bright cream sky across the upper left, and a dark tree, fence
+ * and sunset across the lower left from y ~340. The text sits in that sky
+ * in dark brown with a cream glow, and stops above the tree: four lines at
+ * most. The attribution is cream on the grass and water below the portrait.
+ */
+
+.quote-william-bradford .content {
+  top: 56px;
+  left: 110px;
+  width: 860px;
+  color: #3b2410;
+  text-shadow: 0 0 18px rgba(255,244,225,0.9), 0 0 4px rgba(255,244,225,0.8);
+}
+
+.quote-william-bradford .quote-text {
+  line-height: 1.32;
+}
+
+.quote-william-bradford .quote-attribution {
+  left: auto;
+  right: 70px;
+  bottom: 44px;
+  color: #fbf1dc;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.85), 0 0 18px rgba(0,0,0,0.7);
+}

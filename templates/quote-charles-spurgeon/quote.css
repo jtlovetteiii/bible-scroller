@@ -1,0 +1,26 @@
+/* quote-charles-spurgeon — quote slide overrides (see .quote-slide in
+ * slides-template.html). Tuned 2026-11-22.
+ *
+ * Background: a near-black backdrop with Spurgeon's portrait on the right
+ * (shoulder from x ~820 at the bottom). Plenty of dark space on the left,
+ * so the text is warm white and up to five lines fit. The attribution is
+ * gold, in the darkest corner (lower left).
+ */
+
+.quote-charles-spurgeon .content {
+  top: 150px;
+  left: 100px;
+  width: 760px;
+  color: #f4ecdc;
+}
+
+.quote-charles-spurgeon .quote-text {
+  font-size: 50px;
+  line-height: 1.4;
+}
+
+.quote-charles-spurgeon .quote-attribution {
+  left: 100px;
+  bottom: 50px;
+  color: #e6c48c;
+}
