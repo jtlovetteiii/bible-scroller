@@ -43,6 +43,7 @@ IMPORTANT: Marking words of Jesus Christ and Old Testament quotations requires a
 
 IMPORTANT: Formatting requirements for each passage:
 - Always capitalize the first letter of each passage text, even if it appears lowercase in the outline
+- Always use curly (typographic) quotes in the passage text: “ ” for double and ‘ ’ for single/apostrophes. Never leave straight quotes (" or ') in the output — convert any that appear in the outline
 - Ensure each passage ends with proper punctuation (period, question mark, or exclamation point)
 - If a passage ends with a comma or semicolon, replace it with a period
 - Do not add punctuation if the passage already ends properly
