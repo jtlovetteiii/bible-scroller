@@ -32,7 +32,7 @@ This prints the outline's text in order (Word list items prefixed `• `) and wr
 1. Create the folder `passages/YYYY-MM-DD/` if it does not exist.
 2. Read `templates/slides-template.html`.
 3. Replace the line `<!-- SLIDES -->` with your generated slide HTML.
-4. Replace the line `<!-- TEMPLATE_CSS -->` with `<link rel="stylesheet" href="/TEMPLATE_FOLDER/template.css">` if the template folder has a `template.css`; otherwise delete the line.
+4. Replace the line `<!-- TEMPLATE_CSS -->` with `<link rel="stylesheet" href="/TEMPLATE_FOLDER/template.css">` if the template folder has a `template.css`, followed by one `<link rel="stylesheet" href="/templates/quote-SLUG/quote.css">` per person quoted (see Quote slide). If there is nothing to link, delete the line.
 5. Write the result to `passages/YYYY-MM-DD/slides-preview.html`.
 6. Run the **readability pass** (below) and fix what it finds.
 7. Tell the user to open `http://localhost:3000/passages/YYYY-MM-DD/slides-preview.html` to review, and summarize what the readability pass changed. When they approve ("OK, let's export them"), run the **Export** step below — do not send them to the Export button.
@@ -213,6 +213,45 @@ One per `[IMAGE N]` line from `read-outline.js`, placed where the image sits in 
 - **Low resolution** (under ~1000px wide): it will look soft on the projector. Use it, but tell the user so they can swap in a better copy at the same path.
 - Tell the user what each image is and where you put it.
 
+### 7. Quote slide
+
+A quotation from someone other than Scripture (a historical figure, a preacher), shown on that person's own background. Quotes are rare in the outlines, so **never assume a block of text is a quote. Ask.** When a paragraph looks like one (it ends with a name in parentheses such as `(William Bradford)`, or it is in quotation marks and attributed to someone), ask the user to confirm it before giving it a quote slide. Otherwise treat it as you would have before: a statement, or ask.
+
+Each person has a folder, `templates/quote-SLUG/` (e.g. `quote-william-bradford`, `quote-charles-spurgeon`). It holds:
+- `quote.png`: the background, usually a portrait on one side with open space for text on the other.
+- `quote.css`: overrides scoped to `.quote-SLUG`, tuned to that background: where the text box sits, what color reads on it, and which corner the attribution takes.
+
+```html
+<div class="slide-label">Slide N — Quote — PERSON NAME (1/3)</div>
+<div class="slide quote-slide quote-SLUG">
+  <img class="bg" src="/templates/quote-SLUG/quote.png" alt="">
+  <div class="scrim"></div>
+  <div class="content">
+    <div class="quote-text">
+      &ldquo;First line of the quote<br>
+      second line,<br>
+      third line,
+    </div>
+  </div>
+  <div class="quote-attribution">— PERSON NAME</div>
+</div>
+```
+
+**Splitting.** A quote is usually too long for one slide. These are defaults, and the user may adjust them for a particular quote:
+- At most **4 lines per slide**, or fewer if that background's `quote.css` says so (its header comment notes how much room there is). Break lines with `<br>` at phrase boundaries, and break between slides at clause boundaries, as in a printed quotation.
+- The opening quote mark (`&ldquo;`) goes only on the first slide, and the closing mark (`&rdquo;`) only on the last.
+- The **attribution goes on every slide**, in the same corner. It is pinned there by CSS, separate from the text, so it never moves as the quote continues. Do not move it under the text.
+- The text block is anchored at the top, so every slide of the quote starts on the same line. Do not center it vertically.
+- Do not alter the quoted words.
+
+**No folder for this person yet.** Ask the user for a background image and save it as `templates/quote-SLUG/quote.png`. Then tune a new `quote.css` for it, using `templates/quote-william-bradford/quote.css` (bright background, dark text) or `templates/quote-charles-spurgeon/quote.css` (dark background, light text) as the starting point:
+- **Text box** (`.content`): `top`, `left` and `width` that keep the text over the open, even part of the image, clear of the face and of busy detail.
+- **Text color** (`.content`): dark text with a light glow on a bright background, or light text with a dark shadow on a dark one.
+- **Attribution corner** (`.quote-attribution`): the lower corner where it reads most cleanly. Set `left: auto; right: …` for the right side.
+- A header comment describing the image and the room available (how many lines fit), so the next quote starts from it.
+
+Render with the readability pass, look at every quote slide at full size, and adjust until it reads well. The file is kept, so the next quote from that person needs no tuning. If the user has no image, leave `<!-- MANUAL SLIDE: quote from NAME -->` and tell them.
+
 ---
 
 ## Stacking (ALWAYS ASK)
@@ -279,16 +318,18 @@ npm start   # if the server is not already running
 node scripts/check-slides.js passages/YYYY-MM-DD/slides-preview.html
 ```
 
-The script renders every slide with **html2canvas — the same renderer the Export button uses** — and writes `passages/YYYY-MM-DD/.check/`: `report.txt` (unintended wraps, overflow, text off the slide), `contact-sheet.png` (all slides, numbered), and `slideN.png` (full size). It exits 1 if the report has problems.
+The script renders every slide with **html2canvas — the same renderer the Export button uses** — and writes `passages/YYYY-MM-DD/.check/`: `report.txt` (unintended wraps, overflow, text off the slide, quote text running into its attribution), `contact-sheet.png` (all slides, numbered), and `slideN.png` (full size). It exits 1 if the report has problems.
 
 1. **Fix every problem in the report.** For a wrap, prefer a `<br>` at a phrase boundary or the long-point font override (see Sub-point slide); never drop the pastor's words.
-2. **Look at the contact sheet**, then open the full-size image of at least one slide of each type (title, main point, sub-point stack, statement, illustration). For each, ask:
+2. **Look at the contact sheet**, then open the full-size image of at least one slide of each type (title, main point, sub-point stack, statement, illustration, and every quote slide). For each, ask:
    - Is any text over a bright or busy part of the background (sky, snow, sun, foliage) where it loses contrast?
    - Are the title and scripture reference large enough to read from the back of the room?
    - Do the emphasis phrases still stand out from the surrounding text?
    - Does the section label sit clear of the background's frame line?
+   - On a quote slide: does the text stay clear of the portrait and of busy detail such as trees or a horizon, and does the attribution read in its corner?
 3. **Fix what you find, in the right place**, then re-run the script until the report is clean and the images read well:
    - A problem caused by **this template's background image** (e.g. the title sits on a bright sky) → edit `TEMPLATE_FOLDER/template.css`, creating it if needed (see `templates/sermon-sunrise-mountains/template.css`). Typical fixes: reposition the title block, enlarge it, and give `.title-slide .scrim` a gradient that darkens the area behind the text. These persist for every future sermon on that template.
+   - A problem caused by **a quote background** → edit that person's `templates/quote-SLUG/quote.css`. If one slide of the quote is too long, split the quote differently rather than shrinking just that slide.
    - A problem that would affect **every template** → propose a change to `templates/slides-template.html` and ask the user before making it, since it changes every background.
    - A problem specific to **this week's wording** (one long point) → inline style on that element, as with the long-point font override.
    - Do not put a `<style>` block into the generated preview: it is lost the next time the preview is regenerated.
@@ -322,5 +363,5 @@ Afterwards, confirm the count (Slide0 + N slides) and spot-check one image.
 
 - Use an en dash (–) not a hyphen (-) in scripture ranges (e.g. "5:1–9").
 - Do not strip or alter the pastor's wording. You may trim redundant lead-ins (e.g. "As a New Creation,") when it makes a sub-point slide more readable, but note any changes.
-- Other special or complex slides (images that are *not* in the outline, Greek vocabulary, quotes) are outside this skill's scope. Leave a placeholder comment `<!-- MANUAL SLIDE: description -->` where one would go and tell the user.
+- Other special or complex slides (images that are *not* in the outline, Greek vocabulary) are outside this skill's scope. Leave a placeholder comment `<!-- MANUAL SLIDE: description -->` where one would go and tell the user.
 - Number slides sequentially from 1.
