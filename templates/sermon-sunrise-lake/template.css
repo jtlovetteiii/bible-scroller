@@ -1,0 +1,19 @@
+/* sermon-sunrise-lake — per-template overrides for slides-template.html.
+ *
+ * The sun sits dead center, with its reflection below. The upper band is
+ * dark storm cloud, so the title sits centered there, over a tint that
+ * deepens the clouds and stops above the sun (template.json: classic,
+ * center, warm).
+ */
+
+.title-slide .scrim {
+  background: linear-gradient(180deg,
+              rgba(14,6,2,0.72) 0%,
+              rgba(14,6,2,0.5) 40%,
+              transparent 58%);
+}
+
+.title-slide .content {
+  justify-content: flex-start;
+  padding-top: 70px;
+}

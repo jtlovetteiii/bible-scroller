@@ -13,20 +13,7 @@
 }
 
 .title-slide .content {
-  align-items: flex-end;
   justify-content: flex-end;
   padding: 0 96px 88px 0;
 }
 
-.title-slide .title {
-  font-size: 132px;
-  font-weight: 700;
-  text-align: right;
-  margin-bottom: 14px;
-}
-
-.title-slide .scripture-ref {
-  font-size: 54px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-}

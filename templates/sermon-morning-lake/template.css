@@ -1,0 +1,11 @@
+/* sermon-morning-lake — per-template overrides for slides-template.html.
+ *
+ * The title background's upper-left is plain, pale morning sky: too light
+ * for white text, but a clean field for dark ink. The title sits there,
+ * left-aligned (template.json: classic, left, light).
+ */
+
+.title-slide .content {
+  justify-content: flex-start;
+  padding: 110px 0 0 110px;
+}

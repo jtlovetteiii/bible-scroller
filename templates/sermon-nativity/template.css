@@ -4,7 +4,8 @@
  * child makes a bright yellow-white glow just right of and below center,
  * with lit shepherds' faces above it. Centered white text lands right on it.
  *
- * Title: moved into the dark left third, over a tint that deepens it.
+ * Title: left-aligned in the dark left third (template.json: star, left,
+ * warm), over a tint that deepens it.
  * Other slides: a soft dark ellipse over the glow, so centered and
  * left-aligned text keeps its contrast while the scene still shows.
  */
@@ -18,32 +19,7 @@
 }
 
 .title-slide .content {
-  align-items: flex-start;
-  justify-content: center;
   padding: 0 0 0 96px;
-}
-
-.title-slide .series,
-.title-slide .scripture-ref {
-  text-align: left;
-}
-
-.title-slide .divider {
-  width: 300px;
-}
-
-.title-slide .title {
-  font-size: 110px;
-  font-weight: 700;
-  text-align: left;
-  line-height: 1.05;
-  margin-bottom: 26px;
-}
-
-.title-slide .scripture-ref {
-  font-size: 48px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
 }
 
 .main-point-slide .scrim,

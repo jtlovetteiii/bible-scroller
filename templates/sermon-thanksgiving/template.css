@@ -15,22 +15,6 @@
               transparent 100%);
 }
 
-.title-slide .series {
-  font-size: 50px;
-  font-weight: 400;
-}
-
-.title-slide .title {
-  font-size: 110px;
-  font-weight: 700;
-}
-
-.title-slide .scripture-ref {
-  font-size: 50px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-}
-
 .main-point-slide .scrim,
 .statement-slide .scrim {
   background: radial-gradient(ellipse 80% 65% at 50% 50%,

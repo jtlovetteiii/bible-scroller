@@ -15,7 +15,7 @@ Your job is narrow: **generate only the `<div class="slide">...</div>` elements*
 
 The argument provides two things:
 1. **Date** — e.g. `2026-03-01`. Used to write the output at `passages/YYYY-MM-DD/slides-preview.html`.
-2. **Template folder** — e.g. `templates/sermon-sunrise-mountains`. Contains three background images: `title.jpeg`, `main-point.jpeg`, and `sub-point.jpeg`, and optionally a `template.css` with readability overrides for those images (e.g. moving the title off a bright sky, a tint behind it).
+2. **Template folder** — e.g. `templates/sermon-sunrise-mountains`. Contains three background images: `title.jpeg`, `main-point.jpeg`, and `sub-point.jpeg`, a `template.json` naming the title slide's style, alignment and palette (see Title slide), and optionally a `template.css` with readability overrides for those images (e.g. where the title sits, a tint behind it).
 
 **Before reading the outline**, list all files in `outlines/` that match the date (e.g. `outlines/2026-03-01_*.docx`) and ask the user which one to use. The pastor may have multiple variants (full outline, points only, verses only) and the right file changes week to week.
 
@@ -51,21 +51,40 @@ One per sermon. Use `title.jpeg`.
 
 ```html
 <div class="slide-label">Slide N — Title</div>
-<div class="slide title-slide">
+<div class="slide title-slide title-STYLE align-ALIGN palette-PALETTE">
   <img class="bg" src="/TEMPLATE_FOLDER/title.jpeg" alt="">
   <div class="scrim"></div>
   <div class="content">
     <div class="series">SERIES TITLE</div>
-    <div class="divider"></div>
-    <div class="title">SERMON TITLE</div>
+    <div class="title">SERMON<br>TITLE</div>
+    <div class="ornament"><span class="rule lead"></span><span class="gem">GEM</span><span class="rule trail"></span></div>
     <div class="scripture-ref">PRIMARY SCRIPTURE REF</div>
   </div>
 </div>
 ```
 
-- **Series title**: the overarching series name (e.g. "The New of a New Creation")
-- **Sermon title**: the subtitle for this week (e.g. "A New Destination")
+- **Series title**: the overarching series name (e.g. "The New of a New Creation"). Omit the `.series` line if the user says to or there is no series.
+- **Sermon title**: the subtitle for this week (e.g. "A New Destination"), in title case as written. The classic style capitalizes it in CSS, so never type it in capitals. Break titles of three or more words into two balanced lines with `<br>`.
 - **Scripture ref**: the primary passage for the sermon (e.g. "2 Corinthians 5:1–9")
+- **Ornament**: always include it, as shown. `GEM` is `✦` for the star style and `•` for classic (CSS turns it into a dot).
+
+**Style, alignment and palette** come from the template's `template.json`:
+
+```json
+{ "title": { "style": "star", "align": "left", "palette": "warm" } }
+```
+
+| Setting | Values |
+|---|---|
+| `style` | `classic`: Big Caslon spaced capitals with a dot ornament (the default, suits any background). `star`: mixed-case Hoefler Text with a glowing ✦, for Christmas-season templates. |
+| `align` | `left`, `center`, `right`: match it to where the title sits, so the placement looks intentional (a title on the left edge is left-aligned). The ornament's gem leads on that side. |
+| `palette` | `warm`: ivory and gold, for warm or dark images. `cool`: white and silver-blue, for sky, snow and water. `light`: dark ink, for a plain, bright area such as pale sky. |
+
+Where the block sits on the slide, and any tint behind it, is in the template's `template.css`, not in `template.json`.
+
+**A template with no `template.json`** (a new background): look at `title.jpeg` and choose. Put the title where the image leaves an open, even area clear of the subject, align it to that side, and pick the palette from the area's brightness and color. Then write `template.json`, and add the placement and any scrim to `template.css` (see `templates/sermon-nativity/` for left placement, `templates/sermon-sunset-crosses/` for top-right). Tell the user what you chose. Both files are kept, so later weeks on the template are consistent.
+
+**Content can override the template's choice for one week.** A very long title may not fit in spaced capitals on a narrow field: switch that week's slide to `title-star`, or add a `<br>`, before shrinking the font. Say so when you do.
 
 ### 2. Scripture slide (special)
 

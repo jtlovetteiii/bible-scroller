@@ -1,0 +1,24 @@
+/* sermon-emmaus-road — per-template overrides for slides-template.html.
+ *
+ * The three travellers stand right of center; the left is the great tree
+ * and a bright sky. The title sits left-aligned on the left, over a dark
+ * tint that fades before the figures (template.json: classic, left, warm).
+ */
+
+.title-slide .scrim {
+  background: linear-gradient(90deg,
+              rgba(16,10,4,0.82) 0%,
+              rgba(16,10,4,0.62) 34%,
+              rgba(16,10,4,0.2) 50%,
+              transparent 60%);
+}
+
+.title-slide .content {
+  padding: 0 0 0 80px;
+}
+
+/* The left field is narrow (the subject starts just right of center), so
+ * the capitals run smaller than the default. */
+.title-classic .title {
+  font-size: 72px;
+}

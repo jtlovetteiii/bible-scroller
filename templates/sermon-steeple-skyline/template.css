@@ -23,14 +23,3 @@
               transparent 90%);
 }
 
-/* ── Title ── larger, heavier, bigger reference */
-.title-slide .title {
-  font-size: 120px;
-  font-weight: 700;
-}
-
-.title-slide .scripture-ref {
-  font-size: 54px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-}

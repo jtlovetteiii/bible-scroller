@@ -1,0 +1,25 @@
+/* sermon-butterfly — per-template overrides for slides-template.html.
+ *
+ * The title background is bright and busy everywhere (flowers, butterfly
+ * right of center). The title sits left-aligned on the left, over a dark
+ * tint that fades out before it reaches the butterfly
+ * (template.json: classic, left, warm).
+ */
+
+.title-slide .scrim {
+  background: linear-gradient(90deg,
+              rgba(18,8,4,0.8) 0%,
+              rgba(18,8,4,0.62) 34%,
+              rgba(18,8,4,0.2) 52%,
+              transparent 64%);
+}
+
+.title-slide .content {
+  padding: 0 0 0 80px;
+}
+
+/* The left field is narrow (the subject starts just right of center), so
+ * the capitals run smaller than the default. */
+.title-classic .title {
+  font-size: 72px;
+}

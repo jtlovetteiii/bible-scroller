@@ -1,0 +1,18 @@
+/* sermon-sunset-crosses — per-template overrides for slides-template.html.
+ *
+ * The three crosses stand in the lower left against a bright pink sky; the
+ * upper right darkens to purple. The title sits right-aligned in that
+ * corner, over a tint that deepens it (template.json: classic, right, warm).
+ */
+
+.title-slide .scrim {
+  background: radial-gradient(ellipse 70% 80% at 100% 20%,
+              rgba(30,6,18,0.72) 0%,
+              rgba(30,6,18,0.45) 50%,
+              transparent 85%);
+}
+
+.title-slide .content {
+  justify-content: flex-start;
+  padding: 90px 96px 0 0;
+}
