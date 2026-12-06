@@ -69,6 +69,15 @@ function inPageCheck(opts) {
     return Number.isFinite(lh) ? lh : parseFloat(cs.fontSize) * 1.2;
   }
 
+  // Height of the text itself: padding and borders (e.g. a statement's
+  // band) are not lines.
+  function textHeight(el) {
+    const cs = getComputedStyle(el);
+    const px = p => parseFloat(cs[p]) || 0;
+    return el.getBoundingClientRect().height
+      - px('paddingTop') - px('paddingBottom') - px('borderTopWidth') - px('borderBottomWidth');
+  }
+
   function measure(slides) {
     const problems = [];
     slides.forEach((slide, i) => {
@@ -78,7 +87,7 @@ function inPageCheck(opts) {
         const text = el.textContent.replace(/\s+/g, ' ').trim();
         const short = text.length > 50 ? text.slice(0, 50) + '…' : text;
         const intended = el.querySelectorAll('br').length + 1;
-        const lines = Math.round(el.getBoundingClientRect().height / lineHeight(el));
+        const lines = Math.round(textHeight(el) / lineHeight(el));
         if (lines > intended && !isSplit(el)) {
           problems.push(`Slide ${n}: "${short}" wraps to ${lines} lines (expected ${intended}) — shorten, add a <br>, or shrink it`);
         }

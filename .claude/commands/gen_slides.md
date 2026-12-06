@@ -167,14 +167,15 @@ Example:
 
 The pastor's own summary sentences that sit between points in the outline (not Scripture, not a point). Use `main-point.jpeg`.
 
+Statements are set as **the band**: the `.payoff` sits in a dark, full-width band between gold hairlines, and the `.setup` floats above it on the image. The band, not a size difference, is what separates the halves.
+
 Most statements are a two-part comparison or cause-and-effect — "A complaining spirit feeds upon… / A praising spirit feeds upon…", "The more we grow… / the more reasons we discover…". Lay them out so the eye sees that shape:
 
-- **`.setup`**: the first half, set smaller and softer.
-- **`.rule`**: a short line between the halves.
-- **`.payoff`**: the second half, the point the pastor is landing — full size and brightness.
+- **`.setup`**: the first half, above the band, in a soft italic.
+- **`.payoff`**: the second half, the point the pastor is landing, inside the band.
 - **`.emphasis` on the contrasting pair**: one word or phrase in the setup and its counterpart in the payoff (e.g. *made for* / *living for*, *the past* / *hope for the future*). Exactly one pair; emphasizing more dilutes it.
 
-Break each half into 1–2 lines at phrase boundaries with `<br>`. Split where the sentence turns (usually a period, or the comma before "the more…", "so that…"). A statement with no natural second half is a single `.payoff` with no `.setup` or `.rule`. All styling is in `slides-template.html`; do not add inline sizes.
+Split where the sentence turns (usually a period, or the comma before "the more…", "so that…"). The band is wide, so most halves fit on one or two lines; break with `<br>` at a phrase boundary when a line runs past ~50 characters. A statement with no natural second half is a single `.payoff` (in the band) with no `.setup`. All styling is in `slides-template.html`; do not add inline sizes.
 
 ```html
 <div class="slide-label">Slide N — Statement (Sub-point III.C)</div>
@@ -184,10 +185,8 @@ Break each half into 1–2 lines at phrase boundaries with `<br>`. Split where t
   <div class="content">
     <div class="verse-text">
       <div class="setup">
-        A label tells people<br>
-        what something was <span class="emphasis">made for</span>.
+        A label tells people what something was <span class="emphasis">made for</span>.
       </div>
-      <div class="rule"></div>
       <div class="payoff">
         Our lives ought to show people<br>
         whom we are <span class="emphasis">living for</span>.

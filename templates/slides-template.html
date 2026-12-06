@@ -157,38 +157,43 @@
 
     /* ── Statement Slide ───────────────────────────────── */
 
-    /* The pastor's summary statements (not Scripture). Most are a two-part
-       comparison, so they are set as a smaller, softer .setup, a short
-       .rule, and a full-size .payoff, centered across the whole slide.
-       .emphasis marks the contrasting pair, one phrase in each half, so
-       the eye links them. A statement with no second half is one .payoff. */
+    /* The pastor's summary statements (not Scripture), set as "the band".
+       Most are a two-part comparison: the .setup floats above, on the
+       image, and the .payoff (the half the pastor is landing) sits in a
+       dark full-width band between gold hairlines. The band, not a size
+       jump, separates the halves, so long payoffs wrap gracefully and a
+       statement with no second half is simply a .payoff in the band.
+       .emphasis marks the contrasting pair, one phrase in each half. */
     .statement-slide .content {
-      align-items: center;
+      align-items: stretch;
       text-align: center;
-      padding: 60px 70px;
+      padding: 0;
     }
 
     .statement-slide .verse-text {
-      font-style: italic;
+      width: 100%;
       line-height: 1.35;
     }
 
     .statement-slide .setup {
-      font-size: 54px;
+      font-size: 46px;
       font-weight: 300;
-      color: rgba(255,255,255,0.82);
-    }
-
-    .statement-slide .rule {
-      width: 140px;
-      height: 3px;
-      margin: 30px auto 26px;
-      background: rgba(255,230,191,0.9);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      font-style: italic;
+      color: rgba(255,255,255,0.85);
+      padding: 0 90px;
+      margin-bottom: 34px;
     }
 
     .statement-slide .payoff {
-      font-size: 70px;
+      font-size: 48px;
+      padding: 34px 60px 38px;
+      background: linear-gradient(90deg,
+                  rgba(8,3,1,0) 0%,
+                  rgba(8,3,1,0.78) 18%,
+                  rgba(8,3,1,0.78) 82%,
+                  rgba(8,3,1,0) 100%);
+      border-top: 2px solid rgba(255,230,191,0.55);
+      border-bottom: 2px solid rgba(255,230,191,0.55);
     }
 
     /* ── Image Slide ───────────────────────────────────── */
