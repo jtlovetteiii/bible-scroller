@@ -1,0 +1,41 @@
+/* sermon-thanksgiving — per-template overrides for slides-template.html.
+ *
+ * All three backgrounds are "The First Thanksgiving" (Brownscombe): a bright
+ * cream sky over the top half and a busy crowd of figures across the bottom
+ * half (y ~ 45–100%). title.jpeg is undimmed; main-point and sub-point are
+ * pre-darkened. Centered text overlaps the heads of the crowd, so a scrim
+ * centered on the text block quiets the painting behind it.
+ */
+
+.title-slide .scrim {
+  background: radial-gradient(ellipse 70% 60% at 50% 45%,
+              rgba(20,12,4,0.72) 0%,
+              rgba(20,12,4,0.5) 50%,
+              rgba(20,12,4,0.15) 85%,
+              transparent 100%);
+}
+
+.title-slide .series {
+  font-size: 50px;
+  font-weight: 400;
+}
+
+.title-slide .title {
+  font-size: 110px;
+  font-weight: 700;
+}
+
+.title-slide .scripture-ref {
+  font-size: 50px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.main-point-slide .scrim,
+.statement-slide .scrim {
+  background: radial-gradient(ellipse 80% 65% at 50% 50%,
+              rgba(15,9,3,0.62) 0%,
+              rgba(15,9,3,0.45) 55%,
+              rgba(15,9,3,0.15) 90%,
+              transparent 100%);
+}
