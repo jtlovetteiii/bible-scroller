@@ -114,25 +114,37 @@ When to include a special scripture slide:
 
 ### 3. Main point slide
 
-One per Roman-numeral main point. Use `main-point.jpeg`.
+One per Roman-numeral main point. Use `main-point.jpeg`. It echoes the title slide: same style and ornament, with the template's **content** palette (see below).
 
 ```html
 <div class="slide-label">Slide N — Main Point NUMERAL</div>
-<div class="slide main-point-slide">
+<div class="slide main-point-slide title-STYLE align-MPALIGN palette-CPALETTE">
   <img class="bg" src="/TEMPLATE_FOLDER/main-point.jpeg" alt="">
   <div class="scrim"></div>
   <div class="content">
     <div class="qualifier">QUALIFIER PHRASE</div>
     <div class="statement">CORE STATEMENT</div>
+    <div class="ornament"><span class="rule lead"></span><span class="gem">GEM</span><span class="rule trail"></span></div>
   </div>
 </div>
 ```
 
 Split the main point into two lines:
-- **Qualifier** (lighter weight): a short introductory phrase, e.g. "For the Believer" — no trailing comma or other punctuation; the line break already separates it from the statement.
-- **Statement** (bold): the core claim, e.g. "Our New Destination is Our Final Destination" — no trailing period.
+- **Qualifier**: a short introductory phrase, e.g. "For the Believer", in title case (CSS sets it in spaced capitals). No trailing comma or other punctuation; the line break already separates it from the statement.
+- **Statement**: the core claim, e.g. "Our New Destination is Our Final Destination". No trailing period.
 
-If the statement is long, use `<br>` to break it at a natural phrase boundary.
+`STYLE` and `GEM` are the title's (`classic` / `•`, `star` / `✦`). `MPALIGN` and `CPALETTE` come from `template.json` (below). All three main points must use the same font size: if one statement is too long for a line, break it with `<br>` at a natural phrase boundary rather than shrinking it.
+
+**The template's `content` settings** (in `template.json`, next to `title`):
+
+```json
+"content": { "palette": "warm", "main_point_align": "left" }
+```
+
+- `palette`: `warm`, `cool` or `light`, chosen from the **main-point and sub-point** backgrounds, which are usually darker than `title.jpeg`. It can differ from the title's palette (morning-lake's title is `light`, its content `cool`).
+- `main_point_align`: `center` (qualifier and statement each centered) or `left` (the statement is centered on the slide and the qualifier and ornament start at its first letter).
+
+For a new template, choose these when you write `template.json` and include them in what you tell the user.
 
 ### 4. Sub-point slide
 
@@ -140,7 +152,7 @@ One or more per lettered sub-point (A, B, C…) and numbered sub-sub-point (1, 2
 
 ```html
 <div class="slide-label">Slide N — Sub-point LABEL</div>
-<div class="slide sub-point-slide">
+<div class="slide sub-point-slide palette-CPALETTE">
   <img class="bg" src="/TEMPLATE_FOLDER/sub-point.jpeg" alt="">
   <div class="scrim"></div>
   <div class="content">
@@ -152,12 +164,14 @@ One or more per lettered sub-point (A, B, C…) and numbered sub-sub-point (1, 2
 </div>
 ```
 
+**Palette**: every sub-point slide carries the template's content palette class (`palette-CPALETTE`, as on the main point). It colors the emphasis and the section label to match the deck.
+
 **Section label**: a short (2–4 word) name derived from the parent main point, shown at the bottom-left of every sub-point slide. It stays consistent across all sub-points under the same main point.
 
 **Lettered sub-point header slides** (A, B, C…): do not include the letter prefix. Center the text horizontally and vertically by adding `style="align-items: center; text-align: center;"` to the `.content` div.
 
 ```html
-<div class="slide sub-point-slide">
+<div class="slide sub-point-slide palette-CPALETTE">
   <img class="bg" src="/TEMPLATE_FOLDER/sub-point.jpeg" alt="">
   <div class="scrim"></div>
   <div class="content" style="align-items: center; text-align: center;">
@@ -283,7 +297,7 @@ When two or more consecutive sub-points are closely related, they may be "stacke
 Example of a stacked group of three:
 ```html
 <!-- Slide 1: point 1 visible; 2 & 3 hold space invisibly -->
-<div class="slide sub-point-slide">
+<div class="slide sub-point-slide palette-CPALETTE">
   <img class="bg" src="/TEMPLATE_FOLDER/sub-point.jpeg" alt="">
   <div class="scrim"></div>
   <div class="content">
@@ -297,7 +311,7 @@ Example of a stacked group of three:
 </div>
 
 <!-- Slide 2: points 1 & 2 visible; 3 holds space invisibly -->
-<div class="slide sub-point-slide">
+<div class="slide sub-point-slide palette-CPALETTE">
   <img class="bg" src="/TEMPLATE_FOLDER/sub-point.jpeg" alt="">
   <div class="scrim"></div>
   <div class="content">
@@ -311,7 +325,7 @@ Example of a stacked group of three:
 </div>
 
 <!-- Slide 3: all points visible -->
-<div class="slide sub-point-slide">
+<div class="slide sub-point-slide palette-CPALETTE">
   <img class="bg" src="/TEMPLATE_FOLDER/sub-point.jpeg" alt="">
   <div class="scrim"></div>
   <div class="content">
