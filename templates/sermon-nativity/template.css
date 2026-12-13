@@ -32,16 +32,3 @@
               rgba(10,4,2,0.4) 55%,
               transparent 100%);
 }
-
-/* Main point: the statement line is centered on the slide, and the
- * qualifier above it starts at the statement's first letter. A grid sized
- * to its widest item (the statement) and centered does both. */
-.main-point-slide .content {
-  display: grid;
-  place-content: center;
-  justify-items: start;
-}
-
-.main-point-slide .qualifier {
-  text-align: left;
-}

@@ -3,5 +3,9 @@
     "style": "classic",
     "align": "right",
     "palette": "warm"
+  },
+  "content": {
+    "palette": "warm",
+    "main_point_align": "center"
   }
 }
