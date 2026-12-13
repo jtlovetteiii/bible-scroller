@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { resolveRoom, screenAngleDeg, photoAngleDeg, arcminPerPx, loadRoom } = require('../scripts/room');
+const { resolveRoom, screenAngleDeg, photoAngleDeg, arcminPerPx, loadRoom, sizeBudget } = require('../scripts/room');
 
 const ROOT = path.resolve(__dirname, '..');
 const close = (a, b, eps = 0.05) => assert.ok(Math.abs(a - b) < eps, `${a} is not within ${eps} of ${b}`);
@@ -59,4 +59,12 @@ test('every profile in rooms/ loads', () => {
 
 test('the sanctuary photo measures about 7.9°', () => {
   close(loadRoom(ROOT, 'rooms/sanctuary.json').screenAngleDeg, 7.88);
+});
+
+test("size budget converts the room's angles to slide pixels", () => {
+  // 8° over 1456px = 0.33′/px; 6′ is 18.2px of x-height, 38px of Optima.
+  const b = sizeBudget(resolveRoom({ screen: { angle_deg: 8 }, legibility: { min_arcmin: 6, comfortable_arcmin: 7 } }));
+  close(b.minLetterPx, 18.2, 0.1);
+  assert.equal(b.minBodyFontPx, 38);
+  assert.ok(b.comfortableBodyFontPx > b.minBodyFontPx);
 });
