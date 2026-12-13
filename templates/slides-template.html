@@ -97,30 +97,24 @@
     .slide {
       --title-ink: #f4ead6;
       --title-accent: #d9b46c;
-      --title-ref: #f0dfba;
       --title-shadow: 0 2px 4px rgba(0,0,0,0.7), 0 0 28px rgba(0,0,0,0.55);
       --title-glow: rgba(255,214,140,0.85);
-      --title-accent-text: #edd29a;
       --title-emph: #f6d899;
     }
 
     .slide.palette-cool {
       --title-ink: #f6f9fd;
       --title-accent: #bcd0ea;
-      --title-ref: #e2ebf6;
       --title-shadow: 0 2px 4px rgba(4,10,30,0.75), 0 0 28px rgba(4,10,30,0.55);
       --title-glow: rgba(205,222,255,0.85);
-      --title-accent-text: #d6e3f4;
       --title-emph: #d8e7fa;
     }
 
     .slide.palette-light {
       --title-ink: #2a2117;
       --title-accent: #8a6220;
-      --title-ref: #46361f;
       --title-shadow: 0 1px 2px rgba(255,255,255,0.6), 0 0 24px rgba(255,255,255,0.75);
       --title-glow: rgba(255,255,255,0.8);
-      --title-accent-text: #7a5518;
       --title-emph: #6e4a12;
     }
 
@@ -142,10 +136,10 @@
 
     .title-slide .series {
       font-family: 'Hoefler Text', 'Big Caslon', serif;
-      font-size: 30px;
+      font-size: 34px;
       text-transform: uppercase;
-      letter-spacing: 0.22em;
-      color: var(--title-accent);
+      letter-spacing: 0.18em;
+      color: var(--title-ink);
       margin-bottom: 22px;
     }
 
@@ -153,13 +147,16 @@
       margin-bottom: 20px;
     }
 
-    /* Baskerville's italic has lining figures, so "1:26–38" sits on the line. */
+    /* Baskerville's italic has lining figures, so "1:26–38" sits on the
+       line. Semibold and full ink: a reference has no context to read it by,
+       and thin, tinted italic was the first thing lost from the back row. */
     .title-slide .scripture-ref {
       font-family: 'Baskerville', 'Hoefler Text', serif;
       font-style: italic;
-      font-size: 48px;
+      font-weight: 600;
+      font-size: 58px;
       letter-spacing: 0.01em;
-      color: var(--title-ref);
+      color: var(--title-ink);
     }
 
     /* Ornament: hairline, gem, hairline, fading away from the gem. Aligned
@@ -221,7 +218,7 @@
     }
 
     .title-star .scripture-ref {
-      font-size: 50px;
+      font-size: 60px;
     }
 
     /* ── Scripture / Special Slide ─────────────────────── */
@@ -388,7 +385,7 @@
       font-weight: 400;
       text-transform: uppercase;
       letter-spacing: 0.14em;
-      color: var(--title-accent-text);
+      color: var(--title-ink);
       margin-bottom: 14px;
     }
 
@@ -463,7 +460,8 @@
 
     /* With the template's content palette class, the emphasis and the
        section label take the palette's colors (gold on warm templates,
-       silver-blue on cool), tying the stack to the title and main points. */
+       silver-blue on cool), tying the stack to the title and main points.
+       The label is small, so it is full ink, not the accent color. */
     .sub-point-slide[class*="palette-"] .emphasis {
       color: var(--title-emph);
       text-shadow: 0 2px 4px rgba(0,0,0,0.7), 0 0 10px var(--title-glow), 0 0 26px rgba(0,0,0,0.3);
@@ -471,13 +469,13 @@
 
     .sub-point-slide[class*="palette-"] .section-label {
       font-family: 'Hoefler Text', 'Big Caslon', serif;
-      font-size: 30px;
+      font-size: 34px;
       font-style: normal;
       font-weight: 400;
       text-transform: uppercase;
-      letter-spacing: 0.18em;
-      color: var(--title-accent-text);
-      bottom: 44px;
+      letter-spacing: 0.16em;
+      color: var(--title-ink);
+      bottom: 42px;
     }
 
     /* ── Scrim ─────────────────────────────────────────── */
