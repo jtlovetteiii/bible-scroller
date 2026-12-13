@@ -208,7 +208,11 @@ Most statements are a two-part comparison or cause-and-effect — "A complaining
 - **`.payoff`**: the second half, the point the pastor is landing, inside the band.
 - **`.emphasis` on the contrasting pair**: one word or phrase in the setup and its counterpart in the payoff (e.g. *made for* / *living for*, *the past* / *hope for the future*). Exactly one pair; emphasizing more dilutes it.
 
-Split where the sentence turns (usually a period, or the comma before "the more…", "so that…"). The band is wide, so most halves fit on one or two lines; break with `<br>` at a phrase boundary when a line runs past ~50 characters. A statement with no natural second half is a single `.payoff` (in the band) with no `.setup`. All styling is in `slides-template.html`; do not add inline sizes.
+Split where the sentence turns (usually a period, or the comma before "the more…", "so that…"). The band is wide, so most halves fit on one or two lines; break with `<br>` at a phrase boundary when a line runs past ~50 characters. A statement with no natural second half is a single `.payoff` (in the band) with no `.setup`.
+
+**Always capitalize the first letter of the `.payoff`**, even when the split falls mid-sentence (after a semicolon or comma): "Trust is what we possess in our hearts; / **O**bedience is what we practice in our lives." The band reads as its own line, so it never starts lowercase. This is the one wording change allowed here.
+
+**A list or progression** (e.g. three parallel sentences where the last is this week's topic and the earlier ones recap previous weeks): put the earlier lines in the `.setup` and left-align them so their first letters line up with the payoff's, with `style="text-align: left; padding-left: Npx"` on the `.setup` (N = where the payoff's text starts; measure it in the readability render). All other styling is in `slides-template.html`; do not add inline sizes.
 
 ```html
 <div class="slide-label">Slide N — Statement (Sub-point III.C)</div>
