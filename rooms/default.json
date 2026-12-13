@@ -1,0 +1,13 @@
+{
+  "name": "Default (typical back row)",
+  "notes": "A conservative stand-in until you measure your own room: a screen spanning 9 degrees from the farthest seat (for example, a 3m-wide screen 19m away) in a lit room. See rooms/README.md to make a profile for your room and point config.json's \"room\" at it.",
+  "screen": {
+    "angle_deg": 9
+  },
+  "acuity_arcmin": 1,
+  "black_floor": 0.35,
+  "legibility": {
+    "min_arcmin": 5.8,
+    "comfortable_arcmin": 7
+  }
+}

@@ -10,6 +10,16 @@
  *   - report.txt        unintended line wraps, overflow, text off the slide
  *   - contact-sheet.png every slide as html2canvas renders it, numbered
  *   - slideN.png        each slide at full size
+ *   - back-row.png      every slide as the farthest seat sees it (see below)
+ *   - legibility.txt    every line of text's size as seen from that seat
+ *
+ * Back row: a room profile (rooms/*.json; --room, else config.json "room",
+ * else rooms/default.json) says how large the screen looks from the farthest
+ * seat and how much room light lifts the projected blacks. Each slide is
+ * reduced to the detail the eye resolves at that size and washed out by that
+ * floor. Text whose letters span less than the profile's minimum angle is a
+ * problem; text under its comfortable angle is a warning, and so is small
+ * text that is tinted rather than full ink. Warnings do not block export.
  *
  * With --export, it also writes the deck itself next to the preview, ready for
  * prep_sermon: Slide0.jpeg (a solid black slide, so the sanctuary can sit on
@@ -34,11 +44,12 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
+const { loadRoom } = require('./room');
 const PORT = process.env.PORT || 3000;
 
 function usage(msg) {
   if (msg) console.error(`check-slides: ${msg}`);
-  console.error('usage: node scripts/check-slides.js passages/<date>/slides-preview.html [--out dir] [--export]');
+  console.error('usage: node scripts/check-slides.js passages/<date>/slides-preview.html [--out dir] [--room rooms/<name>.json] [--export]');
   process.exit(2);
 }
 
@@ -78,11 +89,33 @@ function inPageCheck(opts) {
       - px('paddingTop') - px('paddingBottom') - px('borderTopWidth') - px('borderBottomWidth');
   }
 
+  // Height of a line's letters as seen from the back row, in arcminutes:
+  // x-height for mixed case, cap height for capitals. Italic below semibold
+  // has thin strokes, which wash out first, so it counts for less. (Weight
+  // alone is not penalized: a light weight the font lacks renders regular.)
+  const metrics = document.createElement('canvas').getContext('2d');
+  function letterSize(el, arcminPerPx) {
+    const cs = getComputedStyle(el);
+    const text = el.textContent.trim();
+    const upper = cs.textTransform === 'uppercase' || (text === text.toUpperCase() && /[A-Z]/.test(text));
+    metrics.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const px = metrics.measureText(upper ? 'H' : 'x').actualBoundingBoxAscent;
+    let factor = 1;
+    const thin = [];
+    if (cs.fontStyle !== 'normal' && parseInt(cs.fontWeight, 10) < 600) { factor *= 0.85; thin.push('italic'); }
+    const [r, g, b] = (cs.color.match(/[\d.]+/g) || [255, 255, 255]).map(Number);
+    const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+    const luminance = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    return { arcmin: px * arcminPerPx * factor, px, upper, thin, luminance };
+  }
+
   function measure(slides) {
-    const problems = [];
+    const problems = [], warnings = [], legibility = [];
+    const room = opts.room;
     slides.forEach((slide, i) => {
       const n = i + 1;
       const box = slide.getBoundingClientRect();
+      const arcminPerPx = room.screenAngleDeg * 60 / slide.offsetWidth;
       slide.querySelectorAll(TEXT).forEach(el => {
         const text = el.textContent.replace(/\s+/g, ' ').trim();
         const short = text.length > 50 ? text.slice(0, 50) + '…' : text;
@@ -90,6 +123,19 @@ function inPageCheck(opts) {
         const lines = Math.round(textHeight(el) / lineHeight(el));
         if (lines > intended && !isSplit(el)) {
           problems.push(`Slide ${n}: "${short}" wraps to ${lines} lines (expected ${intended}) — shorten, add a <br>, or shrink it`);
+        }
+        const cs = getComputedStyle(el);
+        if (text && !isSplit(el) && cs.visibility !== 'hidden' && el.getClientRects().length) {
+          const size = letterSize(el, arcminPerPx);
+          const what = `${size.upper ? 'capitals' : 'x-height'} ${size.px.toFixed(0)}px${size.thin.length ? ', ' + size.thin.join(', ') : ''}`;
+          legibility.push(`Slide ${n}: ${size.arcmin.toFixed(1)}′  (${what})  "${short}"`);
+          const tinted = size.luminance >= 0.3 && size.luminance < 0.8;  // not dark ink, not full ink
+          if (size.arcmin < room.minArcmin) {
+            problems.push(`Slide ${n}: "${short}" is too small to read from the back row: ${size.arcmin.toFixed(1)}′, minimum ${room.minArcmin}′ (${what}) — enlarge it${size.thin.length ? ' or use an upright or semibold face' : ''}`);
+          } else if (size.arcmin < room.comfortableArcmin) {
+            warnings.push(`Slide ${n}: "${short}" is small from the back row: ${size.arcmin.toFixed(1)}′, comfortable from ${room.comfortableArcmin}′ (${what})` +
+              (tinted ? '; it is also tinted, and small text reads best in full ink' : ''));
+          }
         }
         const r = el.getBoundingClientRect();
         if (r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom) {
@@ -112,16 +158,39 @@ function inPageCheck(opts) {
         problems.push(`Slide ${n}: content is taller than the slide's text area (${content.scrollHeight}px > ${content.clientHeight}px)`);
       }
     });
-    return problems;
+    return { problems, warnings, legibility };
+  }
+
+  // The slide as the back row sees it: reduced to the detail the eye
+  // resolves at the screen's apparent size, then washed out by room light
+  // (projected black sits at blackFloor of white; white stays white).
+  function backRow(canvas, width, height) {
+    const room = opts.room;
+    const eyeW = Math.max(1, Math.round(room.screenAngleDeg * 60 / room.acuityArcmin));
+    const eye = document.createElement('canvas');
+    eye.width = eyeW;
+    eye.height = Math.max(1, Math.round(eyeW * canvas.height / canvas.width));
+    const ectx = eye.getContext('2d');
+    ectx.imageSmoothingQuality = 'high';
+    ectx.drawImage(canvas, 0, 0, eye.width, eye.height);
+    const out = document.createElement('canvas');
+    out.width = width;
+    out.height = height;
+    const octx = out.getContext('2d');
+    octx.imageSmoothingQuality = 'high';
+    octx.drawImage(eye, 0, 0, width, height);
+    octx.fillStyle = `rgba(255,255,255,${room.blackFloor})`;
+    octx.fillRect(0, 0, width, height);
+    return out;
   }
 
   async function run() {
-    const out = { problems: [], slides: [], jpegs: [], sheet: null };
+    const out = { problems: [], warnings: [], legibility: [], slides: [], backrow: [], jpegs: [], sheet: null, backSheet: null };
     try {
       await document.fonts.ready;
       await Promise.all([...document.images].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; })));
       const slides = [...document.querySelectorAll('.slide')];
-      out.problems = measure(slides);
+      Object.assign(out, measure(slides));
       // Illustrations are CSS backgrounds (html2canvas ignores object-fit), so
       // document.images does not cover them; a bad path would export as black.
       await Promise.all(slides.map((slide, i) => {
@@ -142,10 +211,15 @@ function inPageCheck(opts) {
       const sheet = document.createElement('canvas');
       sheet.width = COLS * W + (COLS + 1) * GAP;
       sheet.height = rows * (H + LABEL) + (rows + 1) * GAP;
-      const ctx = sheet.getContext('2d');
-      ctx.fillStyle = '#111';
-      ctx.fillRect(0, 0, sheet.width, sheet.height);
-      ctx.font = '20px -apple-system, Helvetica, sans-serif';
+      const back = document.createElement('canvas');
+      back.width = sheet.width;
+      back.height = sheet.height;
+      const ctx = sheet.getContext('2d'), bctx2 = back.getContext('2d');
+      for (const c of [ctx, bctx2]) {
+        c.fillStyle = '#111';
+        c.fillRect(0, 0, sheet.width, sheet.height);
+        c.font = '20px -apple-system, Helvetica, sans-serif';
+      }
 
       for (let i = 0; i < slides.length; i++) {
         const canvas = await html2canvas(slides[i], {
@@ -156,6 +230,8 @@ function inPageCheck(opts) {
           logging: false,
         });
         out.slides.push(canvas.toDataURL('image/png'));
+        const seen = backRow(canvas, canvas.width, canvas.height);
+        out.backrow.push(seen.toDataURL('image/png'));
         if (opts.export) {
           if (i === 0) {
             // Slide0: solid black at the deck's resolution.
@@ -174,8 +250,12 @@ function inPageCheck(opts) {
         ctx.fillStyle = '#ccc';
         ctx.fillText(`Slide ${i + 1}`, x, y + 20);
         ctx.drawImage(canvas, x, y + LABEL, W, H);
+        bctx2.fillStyle = '#ccc';
+        bctx2.fillText(`Slide ${i + 1}`, x, y + 20);
+        bctx2.drawImage(seen, x, y + LABEL, W, H);
       }
       out.sheet = sheet.toDataURL('image/png');
+      out.backSheet = back.toDataURL('image/png');
     } catch (err) {
       out.error = String(err && err.stack || err);
     }
@@ -190,7 +270,7 @@ function inPageCheck(opts) {
 
 function main() {
   const args = process.argv.slice(2);
-  const preview = args.find(a => !a.startsWith('--'));
+  const preview = args.find((a, i) => !a.startsWith('--') && !['--out', '--room'].includes(args[i - 1]));
   if (!preview) usage();
   const absPreview = path.resolve(preview);
   if (!fs.existsSync(absPreview)) usage(`no such file: ${preview}`);
@@ -203,6 +283,14 @@ function main() {
 
   const doExport = args.includes('--export');
 
+  const roomIdx = args.indexOf('--room');
+  let room;
+  try {
+    room = loadRoom(ROOT, roomIdx >= 0 ? (args[roomIdx + 1] || usage('--room needs a profile path')) : null);
+  } catch (err) {
+    usage(err.message);
+  }
+
   const chrome = findChrome();
   if (!chrome) usage('Chrome not found; set CHROME to its executable');
 
@@ -212,7 +300,7 @@ function main() {
   const html = fs.readFileSync(absPreview, 'utf8');
   if (!html.includes('</body>')) usage('preview has no </body>');
   const probe = path.join(path.dirname(absPreview), '_check-slides-probe.html');
-  fs.writeFileSync(probe, html.replace('</body>', `<script>(${inPageCheck})(${JSON.stringify({ export: doExport })});</script>\n</body>`));
+  fs.writeFileSync(probe, html.replace('</body>', `<script>(${inPageCheck})(${JSON.stringify({ export: doExport, room })});</script>\n</body>`));
 
   let dom;
   try {
@@ -242,15 +330,27 @@ function main() {
   const png = dataUrl => Buffer.from(dataUrl.split(',')[1], 'base64');
   result.slides.forEach((d, i) => fs.writeFileSync(path.join(outDir, `slide${i + 1}.png`), png(d)));
   fs.writeFileSync(path.join(outDir, 'contact-sheet.png'), png(result.sheet));
+  result.backrow.forEach((d, i) => fs.writeFileSync(path.join(outDir, `back-row${i + 1}.png`), png(d)));
+  fs.writeFileSync(path.join(outDir, 'back-row.png'), png(result.backSheet));
 
-  const report = result.problems.length
+  const roomLine = `Back row: ${room.name} (${room.source}): screen spans ${room.screenAngleDeg.toFixed(1)}°; ` +
+    `text needs ${room.minArcmin}′, comfortable from ${room.comfortableArcmin}′.`;
+  fs.writeFileSync(path.join(outDir, 'legibility.txt'),
+    `${roomLine}\nLetter size of every line of text as seen from that seat (x-height, or cap height for capitals):\n\n` +
+    result.legibility.join('\n') + '\n');
+
+  let report = result.problems.length
     ? result.problems.join('\n')
-    : `No wrap or overflow problems in ${result.slides.length} slides.`;
-  fs.writeFileSync(path.join(outDir, 'report.txt'), report + '\n');
+    : `No wrap, overflow or legibility problems in ${result.slides.length} slides.`;
+  if (result.warnings.length) report += `\n\nBack-row warnings (do not block export):\n${result.warnings.join('\n')}`;
+  fs.writeFileSync(path.join(outDir, 'report.txt'), `${roomLine}\n\n${report}\n`);
 
+  console.log(roomLine + '\n');
   console.log(report);
-  console.log(`\nContact sheet: ${path.relative(process.cwd(), path.join(outDir, 'contact-sheet.png'))}`);
-  console.log(`Per-slide images: ${path.relative(process.cwd(), outDir)}/slideN.png`);
+  const outRel = f => path.relative(process.cwd(), path.join(outDir, f));
+  console.log(`\nContact sheet: ${outRel('contact-sheet.png')}`);
+  console.log(`Back-row view: ${outRel('back-row.png')}`);
+  console.log(`Per-slide images: ${path.relative(process.cwd(), outDir)}/slideN.png, back-rowN.png; sizes in ${outRel('legibility.txt')}`);
 
   if (doExport) {
     if (result.problems.length) {

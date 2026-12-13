@@ -354,22 +354,29 @@ npm start   # if the server is not already running
 node scripts/check-slides.js passages/YYYY-MM-DD/slides-preview.html
 ```
 
-The script renders every slide with **html2canvas — the same renderer the Export button uses** — and writes `passages/YYYY-MM-DD/.check/`: `report.txt` (unintended wraps, overflow, text off the slide, quote text running into its attribution), `contact-sheet.png` (all slides, numbered), and `slideN.png` (full size). It exits 1 if the report has problems.
+The script renders every slide with **html2canvas — the same renderer the Export button uses** — and writes `passages/YYYY-MM-DD/.check/`:
+- `report.txt`: unintended wraps, overflow, text off the slide, quote text running into its attribution, and **text too small to read from the back row**, plus back-row warnings that do not block export.
+- `contact-sheet.png` (all slides, numbered) and `slideN.png` (full size).
+- **`back-row.png`** (and `back-rowN.png`): every slide as the farthest seat sees it, using the room profile named in `config.json` (see `rooms/README.md`): reduced to the detail the eye resolves at the screen's apparent size, and washed out by room light.
+- `legibility.txt`: every line of text's letter size as an angle from that seat.
 
-1. **Fix every problem in the report.** For a wrap, prefer a `<br>` at a phrase boundary or the long-point font override (see Sub-point slide); never drop the pastor's words.
-2. **Look at the contact sheet**, then open the full-size image of at least one slide of each type (title, main point, sub-point stack, statement, illustration, and every quote slide). For each, ask:
+It exits 1 if the report has problems.
+
+1. **Fix every problem in the report.** For a wrap, prefer a `<br>` at a phrase boundary or the long-point font override (see Sub-point slide); never drop the pastor's words. For text too small for the back row, enlarge it, or use an upright or semibold face (thin italic is the first thing lost). Do not shrink text to cure a wrap if that puts it under the back-row minimum: break the line instead.
+2. **Read the back-row warnings**, and mention any that remain in your summary to the user. Small text should be full ink, not tinted.
+3. **Look at `back-row.png` first**: it is what the congregation sees. Then look at the contact sheet, and open the full-size image of at least one slide of each type (title, main point, sub-point stack, statement, illustration, and every quote slide). For each, ask:
    - Is any text over a bright or busy part of the background (sky, snow, sun, foliage) where it loses contrast?
-   - Are the title and scripture reference large enough to read from the back of the room?
+   - In the back-row view, can you still read the scripture reference, the qualifier and the section label?
    - Do the emphasis phrases still stand out from the surrounding text?
    - Does the section label sit clear of the background's frame line?
    - On a quote slide: does the text stay clear of the portrait and of busy detail such as trees or a horizon, and does the attribution read in its corner?
-3. **Fix what you find, in the right place**, then re-run the script until the report is clean and the images read well:
+4. **Fix what you find, in the right place**, then re-run the script until the report is clean and the images read well:
    - A problem caused by **this template's background image** (e.g. the title sits on a bright sky) → edit `TEMPLATE_FOLDER/template.css`, creating it if needed (see `templates/sermon-sunrise-mountains/template.css`). Typical fixes: reposition the title block, enlarge it, and give `.title-slide .scrim` a gradient that darkens the area behind the text. These persist for every future sermon on that template.
    - A problem caused by **a quote background** → edit that person's `templates/quote-SLUG/quote.css`. If one slide of the quote is too long, split the quote differently rather than shrinking just that slide.
    - A problem that would affect **every template** → propose a change to `templates/slides-template.html` and ask the user before making it, since it changes every background.
    - A problem specific to **this week's wording** (one long point) → inline style on that element, as with the long-point font override.
    - Do not put a `<style>` block into the generated preview: it is lost the next time the preview is regenerated.
-4. **html2canvas drops some CSS**: pseudo-elements (`::before`/`::after`), `filter`, `backdrop-filter`, and blend modes do not survive export. Use real elements such as `.scrim` and plain `text-shadow`/gradients, and always judge the fix from the script's images, not from the browser.
+5. **html2canvas drops some CSS**: pseudo-elements (`::before`/`::after`), `filter`, `backdrop-filter`, and blend modes do not survive export. Use real elements such as `.scrim` and plain `text-shadow`/gradients, and always judge the fix from the script's images, not from the browser.
 
 Delete `passages/YYYY-MM-DD/.check/` when you are done; it is review scratch, not part of the deck.
 
