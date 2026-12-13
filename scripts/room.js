@@ -106,4 +106,38 @@ function fraction(v, name) {
   return v;
 }
 
-module.exports = { loadRoom, resolveRoom, screenAngleDeg, photoAngleDeg, arcminPerPx };
+/**
+ * x-height as a fraction of font-size for the slides' body face, as Chrome on
+ * macOS renders it (from check-slides legibility.txt). Lets the generator turn
+ * the room's angles into a smallest usable font-size before it writes a slide.
+ */
+const BODY_FACE = { name: 'Optima', xHeight: 0.48 };
+
+/** The room's limits in slide pixels, for choosing sizes while generating. */
+function sizeBudget(room, slideWidthPx = 1456) {
+  const apx = arcminPerPx(room, slideWidthPx);
+  const px = arcmin => arcmin / apx;
+  return {
+    arcminPerPx: apx,
+    minLetterPx: px(room.minArcmin),
+    comfortableLetterPx: px(room.comfortableArcmin),
+    bodyFace: BODY_FACE.name,
+    minBodyFontPx: Math.ceil(px(room.minArcmin) / BODY_FACE.xHeight),
+    comfortableBodyFontPx: Math.ceil(px(room.comfortableArcmin) / BODY_FACE.xHeight),
+  };
+}
+
+module.exports = { loadRoom, resolveRoom, screenAngleDeg, photoAngleDeg, arcminPerPx, sizeBudget };
+
+// `node scripts/room.js [--room rooms/<name>.json]` prints the active room's
+// limits, for whoever is choosing font sizes.
+if (require.main === module) {
+  const args = process.argv.slice(2);
+  const i = args.indexOf('--room');
+  const room = loadRoom(path.resolve(__dirname, '..'), i >= 0 ? args[i + 1] : null);
+  const b = sizeBudget(room);
+  console.log(`Room: ${room.name} (${room.source}); the screen spans ${room.screenAngleDeg.toFixed(1)}° from the farthest seat.`);
+  console.log(`On a 1456px slide, letters (x-height, or cap height for capitals) need at least ${b.minLetterPx.toFixed(0)}px; comfortable from ${b.comfortableLetterPx.toFixed(0)}px.`);
+  console.log(`${b.bodyFace} (points, statements): font-size at least ${b.minBodyFontPx}px; comfortable from ${b.comfortableBodyFontPx}px.`);
+  console.log('Thin italic counts for 15% less: give it more.');
+}

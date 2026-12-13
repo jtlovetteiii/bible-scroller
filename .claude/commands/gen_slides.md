@@ -27,6 +27,14 @@ node scripts/read-outline.js "outlines/FILENAME.docx" --media passages/YYYY-MM-D
 
 This prints the outline's text in order (Word list items prefixed `• `) and writes each embedded image to `passages/YYYY-MM-DD/illustrations/illustrationN.ext`, printing an `[IMAGE N] illustrations/illustrationN.jpeg  WxH  "alt text"` line exactly where the image sits in the outline. No pandoc needed. Keep images in the `illustrations/` subfolder: `prep_sermon` treats every image directly in `passages/YYYY-MM-DD/` as a deck slide.
 
+**Room limits.** The slides are read from the back pew, so before choosing any size, run:
+
+```bash
+node scripts/room.js
+```
+
+It prints, for the room profile in `config.json` (see `rooms/README.md`), the smallest letter sizes that read from the farthest seat, including the smallest font-size for the body face. Treat the comfortable size as a floor for every size you choose yourself (inline overrides, a template's `template.css`): when something does not fit, break the line or split the slide rather than shrinking below it. The readability pass checks the result.
+
 ## Output
 
 1. Create the folder `passages/YYYY-MM-DD/` if it does not exist.
@@ -185,7 +193,7 @@ One or more per lettered sub-point (A, B, C…) and numbered sub-sub-point (1, 2
 
 **Text length**: prefer single-line text. Use `<br>` only if the line is genuinely too long to fit (roughly more than ~55 characters).
 
-**Long-point font override**: if a specific point is too long to fit on one line at the default size, apply an inline `style="font-size: Npx"` to just that `.point` div. Apply the same override on every stacked slide that contains that point so the layout stays consistent.
+**Long-point font override**: if a specific point is too long to fit on one line at the default size, apply an inline `style="font-size: Npx"` to just that `.point` div. Apply the same override on every stacked slide that contains that point so the layout stays consistent. **Never go below the room's comfortable size** (see Room limits): if the point still does not fit at that size, break it onto two lines with `<br>` at a phrase boundary instead.
 
 **Emphasis**: wrap the concluding key noun phrase in `<span class="emphasis">`. This is usually:
 - The phrase after "through a", "with an", "is a", "is an", etc.
