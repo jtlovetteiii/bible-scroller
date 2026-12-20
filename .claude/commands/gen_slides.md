@@ -423,5 +423,6 @@ Afterwards, confirm the count (Slide0 + N slides) and spot-check one image.
 
 - Use an en dash (–) not a hyphen (-) in scripture ranges (e.g. "5:1–9").
 - Do not strip or alter the pastor's wording. You may trim redundant lead-ins (e.g. "As a New Creation,") when it makes a sub-point slide more readable, but note any changes.
-- Other special or complex slides (images that are *not* in the outline, Greek vocabulary) are outside this skill's scope. Leave a placeholder comment `<!-- MANUAL SLIDE: description -->` where one would go and tell the user.
+- A Greek or Hebrew vocabulary line (the word, its transliteration, and what it means or comes from) is a **statement slide**: the word and transliteration in the `.setup`, the meaning in the `.payoff`, with the transliteration and the key meaning as the emphasis pair.
+- Other special or complex slides (images that are *not* in the outline) are outside this skill's scope. Leave a placeholder comment `<!-- MANUAL SLIDE: description -->` where one would go and tell the user.
 - Number slides sequentially from 1.
