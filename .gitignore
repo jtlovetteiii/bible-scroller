@@ -68,3 +68,14 @@ crash.log
 
 # Illustrations extracted from outlines by scripts/read-outline.js
 passages/*/illustrations/
+
+# Local data lives in SCROLLER_DATA_DIR (see scripts/data-path.js, bs-egz). When
+# it is unset the data dir is the repo root, so keep these from ever being
+# committed: lyrics and backgrounds are not ours to redistribute.
+/songs/
+/templates/*
+!/templates/service-slides-template.html
+!/templates/slides-template.html
+/passages/*/
+/outlines/
+/tests/fixtures/data/passages/

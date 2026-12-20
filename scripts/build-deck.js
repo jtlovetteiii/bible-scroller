@@ -354,6 +354,13 @@ function validate(deck, deckPath, songsDir = SONGS_DIR) {
     throw new DeckError(format(errors, deckPath));
   }
 
+  if (!fs.existsSync(songsDir)) {
+    throw new DeckError(
+      `No song library at ${songsDir}. Songs are local data: set SCROLLER_DATA_DIR in .env ` +
+        '(see scripts/data-path.js), or try the examples with SCROLLER_DATA_DIR=tests/fixtures/data.'
+    );
+  }
+
   const songs = new Map(); // slug -> parsed song (or null if missing)
   const loadSong = (slug) => {
     if (!songs.has(slug)) songs.set(slug, parseSong(slug, songsDir));
