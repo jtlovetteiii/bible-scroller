@@ -46,6 +46,17 @@ If a bead already holds any of these, redact it in place (`bd update --notes`,
 following the notes-overwrite rule in `bd memories`). Note that this only fixes
 the current version: the old text stays in Dolt's history.
 
+### Sermon prep from the full manuscript
+
+`/prep_sermon_batch MANUSCRIPT.docx [DATE] [TEMPLATE]` does the work of
+`gen_slides` and `prep_sermon` from the pastor's emailed manuscript in one
+unattended run (epic `bs-nm7`). `scripts/read-manuscript.js` splits the
+manuscript's outline from its body and reconciles the two, so the model reads
+the outline plus a short report instead of the body's prose. **The outline is
+the base; the body only reorders and supplies missing references**: in 20 past
+weeks every outline-only verse was shown, and most body-only verses were not.
+Disagreements go to `passages/DATE/sermon-report.md`, never resolved silently.
+
 ### Service Slide Builder & Email Agent
 
 A second subsystem, layered on top of the scroller, generates ProPresenter slide
