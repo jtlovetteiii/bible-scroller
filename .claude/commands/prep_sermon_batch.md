@@ -87,7 +87,7 @@ Follow `prep_sermon.md` for the verses in the running order: all three passes, e
 - **Show the user the file** (end of Pass 1): skip it; the report covers it.
 - **Ambiguous words of Christ**: decide, and list each one in the report with what you chose.
 
-Write `$DATA/passages/DATE.json`. Then check it: it parses, the passage count equals the verses in the running order, no text contains an inline verse number (`\d+ [A-Z“‘]` mid-text) or a straight quote, and `media` lists every exported slide.
+Write `$DATA/passages/DATE.json`. Then check it: it parses, the passage count equals the verses in the running order, no text contains an inline verse number (`\d+ [A-Z“‘]` mid-text) or a straight quote, every passage's curly quotes balance (counting left to right, no ” before its “ and none left open; see prep_sermon's rule), and `media` lists every exported slide.
 
 ## The report
 

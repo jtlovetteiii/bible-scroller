@@ -56,6 +56,11 @@ IMPORTANT: Marking words of Jesus Christ and Old Testament quotations requires a
 IMPORTANT: Formatting requirements for each passage:
 - Always capitalize the first letter of each passage text, even if it appears lowercase in the outline
 - Always use curly (typographic) quotes in the passage text: “ ” for double and ‘ ’ for single/apostrophes. Never leave straight quotes (" or ') in the output — convert any that appear in the outline
+- Balance the quotation marks. A passage often starts or ends in the middle of someone's speech, so the outline gives only half of a pair:
+  - A closing ” with no opening “ before it means the passage **starts mid-speech**: add “ at the very start of the passage. For example, Micah 5:2 "But you, Bethlehem Ephrathah, … From everlasting.”" becomes "“But you, Bethlehem Ephrathah, … From everlasting.”", and Luke 2:12–14 "And this will be the sign to you: … lying in a manger.” And suddenly…" gets its “ before "And this".
+  - An opening “ that is never closed means the passage **ends mid-speech**: add ” at the very end.
+  - A passage can need both (Isaiah 55:8–9 starts inside one quote and ends inside another).
+  - Check the passage as a whole: count each “ and ”, left to right. Nested single quotes ‘ ’ follow the same rule.
 - Ensure each passage ends with proper punctuation (period, question mark, or exclamation point)
 - If a passage ends with a comma or semicolon, replace it with a period
 - Do not add punctuation if the passage already ends properly
