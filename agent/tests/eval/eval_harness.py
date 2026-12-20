@@ -269,7 +269,8 @@ def read_flowchart(name: str) -> str:
     own, because it is also the human-readable record of what these emails look
     like and how they are meant to be handled. One copy, not two.
     """
-    text = (REPO_ROOT / "examples" / "flowcharts.md").read_text()
+    # Real emails from the minister of music, lyrics and all: local data.
+    text = (DATA_DIR / "examples" / "flowcharts.md").read_text()
     marker = f"## Example: {name}"
     assert marker in text, f"no flowchart for {name} in examples/flowcharts.md"
 

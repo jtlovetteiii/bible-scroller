@@ -13,8 +13,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from email_agent.config import DATA_DIR  # flowcharts.md is local data (bs-egz)
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
-FLOWCHARTS = REPO_ROOT / "examples" / "flowcharts.md"
+FLOWCHARTS = DATA_DIR / "examples" / "flowcharts.md"
 
 EXAMPLE_HEADING = "## Example: 7/26/2026"
 

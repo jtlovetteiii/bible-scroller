@@ -201,7 +201,7 @@ blocking questions." That is misleading, and the implementation deliberately doe
 not honour it literally. The agent asks questions *constantly* — it asks them **by
 email**. The real invariant is that the **process** never blocks waiting for an
 answer; the thread is the loop, and session resume (`bs-tiz.4`) is the mechanism.
-The two real flowchart examples (`examples/flowcharts.md`) each run three or four
+The two real flowchart examples (`examples/flowcharts.md` (in the data dir)) each run three or four
 rounds of refinement.
 
 What a gap does depends on whether a slide can still honestly exist — **two tiers,
