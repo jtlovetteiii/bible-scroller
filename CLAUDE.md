@@ -29,6 +29,23 @@ the repo root. Never commit copyrighted lyrics or third-party images — not eve
 as test data: tests use `tests/fixtures/data/` (public-domain hymns and
 same-length placeholder lyrics). See `bs-egz`.
 
+**The issue database is public too.** `bd dolt push` publishes every bead —
+description, notes, design, comments and the event log of past edits — to
+`refs/dolt/data` on this public GitHub repo, and Dolt keeps every past version.
+So write beads as if posting them publicly, and never put these in one:
+
+- **lyrics** of copyrighted songs, even a line as a test example: name the song
+  and the section (`waymaker`, Verse 1, line 3) instead of quoting it
+- **email or message contents** from church staff or members: summarise what was
+  asked, and keep the real text in the data dir (`examples/flowcharts.md`)
+- **personal details**: email addresses, phone numbers, members' names, or
+  anything about a person beyond their role ("the minister of music")
+- **secrets** (tokens, keys, credential paths with real values)
+
+If a bead already holds any of these, redact it in place (`bd update --notes`,
+following the notes-overwrite rule in `bd memories`). Note that this only fixes
+the current version: the old text stays in Dolt's history.
+
 ### Service Slide Builder & Email Agent
 
 A second subsystem, layered on top of the scroller, generates ProPresenter slide
