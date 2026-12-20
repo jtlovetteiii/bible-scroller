@@ -405,8 +405,7 @@ Delete `passages/YYYY-MM-DD/.check/` when you are done; it is review scratch, no
 When the user approves the slides — "OK, let's export them", "export", "looks good, ship it" — export them yourself:
 
 ```bash
-DATA=$(node scripts/data-path.js); node scripts/check-slides.js "$DATA/passages/YYYY-MM-DD/slides-preview.html" --export
-rm -rf passages/YYYY-MM-DD/.check
+DATA=$(node scripts/data-path.js); node scripts/check-slides.js "$DATA/passages/YYYY-MM-DD/slides-preview.html" --export && rm -rf "$DATA/passages/YYYY-MM-DD/.check"
 ```
 
 This writes the JPEGs **directly into `passages/YYYY-MM-DD/`**, next to the preview, which is where `prep_sermon` picks them up. Nothing needs downloading or moving.
