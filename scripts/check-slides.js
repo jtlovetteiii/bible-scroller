@@ -45,6 +45,7 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const { loadRoom } = require('./room');
+const { dataDir } = require('./data-path');
 const PORT = process.env.PORT || 3000;
 
 function usage(msg) {
@@ -274,8 +275,10 @@ function main() {
   if (!preview) usage();
   const absPreview = path.resolve(preview);
   if (!fs.existsSync(absPreview)) usage(`no such file: ${preview}`);
-  const rel = path.relative(ROOT, absPreview);
-  if (!rel.startsWith(`passages${path.sep}`)) usage('the preview must live under passages/ so the server can serve it');
+  // The running server mounts <data dir>/passages at /passages (scripts/data-path.js).
+  const DATA_DIR = dataDir();
+  const rel = path.relative(DATA_DIR, absPreview);
+  if (!rel.startsWith(`passages${path.sep}`)) usage(`the preview must live under ${path.join(DATA_DIR, 'passages')} so the server can serve it`);
 
   const outIdx = args.indexOf('--out');
   const outDir = outIdx >= 0 ? path.resolve(args[outIdx + 1] || usage('--out needs a directory'))
@@ -304,7 +307,7 @@ function main() {
 
   let dom;
   try {
-    const url = `http://localhost:${PORT}/${path.relative(ROOT, probe).split(path.sep).join('/')}`;
+    const url = `http://localhost:${PORT}/${path.relative(DATA_DIR, probe).split(path.sep).join('/')}`;
     dom = execFileSync(chrome, [
       '--headless=new', '--disable-gpu', '--hide-scrollbars',
       '--window-size=1600,1000', '--virtual-time-budget=120000',

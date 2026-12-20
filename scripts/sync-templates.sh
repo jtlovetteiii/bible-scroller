@@ -25,7 +25,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC="$ROOT/templates/service"
+# Backgrounds are local data: <SCROLLER_DATA_DIR>/templates/service (scripts/data-path.js).
+DATA="$(node "$ROOT/scripts/data-path.js")" || exit 2
+SRC="$DATA/templates/service"
 
 # The key prefix MUST match config.deck_asset_base() in agent/src/email_agent/
 # config.py, which composes ${DECK_BASE_URL}/templates/service. If these two

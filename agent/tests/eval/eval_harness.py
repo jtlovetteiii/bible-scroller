@@ -49,15 +49,23 @@ from claude_agent_sdk import (
     tool,
 )
 
-from email_agent.config import REPO_ROOT, assert_agent_auth, config
+from email_agent.config import DATA_DIR, REPO_ROOT, assert_agent_auth, config
 
 # Directories the skill and build script need. `scripts/` must be COPIED, not
 # symlinked: build-deck.js derives its root from its own __dirname, so a symlink
 # would resolve back to the real repo and the agent would write its deck into
-# the actual passages/ directory. templates/ is 194MB of PNGs and is only ever
-# read, so it gets a symlink.
+# the actual passages/ directory. templates/ is mostly 194MB of PNGs and is
+# only ever read, so each of its entries gets a symlink.
+#
+# The workspace is ALSO the run's data dir (SCROLLER_DATA_DIR, see
+# scripts/data-path.js): it mirrors the repo layout, so songs/ and passages/
+# sit inside it. Every process the eval starts is pinned to it, because the
+# real .env may point SCROLLER_DATA_DIR at the real library.
 _COPY = ("scripts", "schemas", ".claude", "examples")
-_LINK = ("templates",)
+
+
+def _ws_env(ws: Path) -> dict[str, str]:
+    return {"SCROLLER_DATA_DIR": str(ws)}
 
 
 @dataclass
@@ -148,12 +156,17 @@ def _stage(root: Path) -> Path:
 
     for name in _COPY:
         shutil.copytree(REPO_ROOT / name, ws / name)
-    for name in _LINK:
-        (ws / name).symlink_to(REPO_ROOT / name)
+    # templates/ layers the data dir's own (backgrounds) over the repo's (page
+    # templates, samples), exactly as the server and build-deck.js see it.
+    (ws / "templates").mkdir()
+    for src in (DATA_DIR / "templates", REPO_ROOT / "templates"):
+        for entry in sorted(src.iterdir()) if src.is_dir() else []:
+            if not (ws / "templates" / entry.name).exists():
+                (ws / "templates" / entry.name).symlink_to(entry)
 
     # Seeded from the real library: these are the songs the agent "has done
     # before". Each eval then prunes it down to set up its scenario.
-    shutil.copytree(REPO_ROOT / "songs", ws / "songs")
+    shutil.copytree(DATA_DIR / "songs", ws / "songs")
     (ws / "passages").mkdir()
     return ws
 
@@ -224,6 +237,7 @@ async def run_gen_service(ws: Path, flowchart: str, *, subject: str, today: str)
     options = ClaudeAgentOptions(
         model=config.agent_model,
         cwd=str(ws),
+        env=_ws_env(ws),
         mcp_servers={"eval": create_sdk_mcp_server(name="eval", version="0.1.0", tools=[send_reply])},
         # Without setting_sources=["project"] the SDK cannot see .claude/ and the
         # agent silently has no gen_service to call. It fails quietly, not loudly.
@@ -278,6 +292,7 @@ def rebuild(ws: Path, date: str) -> subprocess.CompletedProcess:
     return subprocess.run(
         ["node", "scripts/build-deck.js", f"passages/{date}/service.deck.json"],
         cwd=ws,
+        env={**os.environ, **_ws_env(ws)},
         capture_output=True,
         text=True,
     )

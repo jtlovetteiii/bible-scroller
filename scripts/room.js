@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { dataDir } = require('./data-path');
 
 const DEG = Math.PI / 180;
 
@@ -65,8 +66,9 @@ function loadRoom(root, override) {
     const config = fs.existsSync(configPath) ? JSON.parse(fs.readFileSync(configPath, 'utf8')) : {};
     rel = config.room || 'rooms/default.json';
   }
-  const file = path.resolve(root, rel);
-  if (!fs.existsSync(file)) throw new Error(`room profile not found: ${rel}`);
+  // The data dir's copy of a profile wins over the repo's (scripts/data-path.js).
+  const file = [path.resolve(dataDir(), rel), path.resolve(root, rel)].find(f => fs.existsSync(f));
+  if (!file) throw new Error(`room profile not found: ${rel}`);
   return resolveRoom(JSON.parse(fs.readFileSync(file, 'utf8')), path.relative(root, file));
 }
 

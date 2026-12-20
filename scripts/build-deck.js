@@ -27,9 +27,12 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..');
-const SONGS_DIR = path.join(ROOT, 'songs');
-const SERVICE_BG_DIR = path.join(ROOT, 'templates', 'service');
+const { ROOT, dataDir, dataPath, dataOrRepo } = require('./data-path');
+// Songs, backgrounds and decks are local data (SCROLLER_DATA_DIR, which mirrors
+// the repo layout); the page template is code and stays in the repo.
+const DATA_DIR = dataDir();
+const SONGS_DIR = dataPath('songs');
+const SERVICE_BG_DIR = dataOrRepo('templates', 'service');
 const TEMPLATE = path.join(ROOT, 'templates', 'service-slides-template.html');
 const SLIDES_MARKER = '<!-- SLIDES -->';
 
@@ -939,7 +942,7 @@ function main() {
   }
 
   const outPath = path.resolve(
-    args.out || path.join(ROOT, 'passages', deck.date, 'service-preview.html')
+    args.out || path.join(DATA_DIR, 'passages', deck.date, 'service-preview.html')
   );
   const reportPath = path.resolve(
     args.report || path.join(path.dirname(outPath), 'service-report.json')
@@ -947,13 +950,15 @@ function main() {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, result.html);
 
-  result.report.deck = path.relative(ROOT, deckPath);
-  result.report.output = path.relative(ROOT, outPath);
-  result.report.preview_url = `http://localhost:3000/${path.relative(ROOT, outPath).split(path.sep).join('/')}`;
+  // Paths in the report are data-dir relative (passages/<date>/...), which is
+  // also how the server mounts them, so the preview URL falls out directly.
+  result.report.deck = path.relative(DATA_DIR, deckPath);
+  result.report.output = path.relative(DATA_DIR, outPath);
+  result.report.preview_url = `http://localhost:3000/${path.relative(DATA_DIR, outPath).split(path.sep).join('/')}`;
 
   fs.mkdirSync(path.dirname(reportPath), { recursive: true });
   fs.writeFileSync(reportPath, JSON.stringify(result.report, null, 2) + '\n');
-  result.report.report = path.relative(ROOT, reportPath);
+  result.report.report = path.relative(DATA_DIR, reportPath);
 
   if (!args.quiet) console.log(JSON.stringify(result.report, null, 2));
 }

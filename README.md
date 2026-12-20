@@ -190,11 +190,27 @@ scripture-scroller/
 
 **Use case:** Perfect for displaying sermon outlines, main points, or illustrations without switching to a separate presentation tool like PowerPoint. Eliminates conflicts between OBS projector mode and other presentation software.
 
+#### Local data (`SCROLLER_DATA_DIR`)
+Everything that is specific to one church, or not ours to redistribute, stays out of this repo: the song library (`songs/`), template backgrounds and per-template styles (`templates/`), passages and dated decks (`passages/`), sermon outlines (`outlines/`), and the email agent's state and credentials. It lives in a **data directory** named by `SCROLLER_DATA_DIR` in the root `.env`, laid out exactly like the repo:
+
+```
+$SCROLLER_DATA_DIR/
+├── songs/          # *.md song library
+├── templates/      # service/, sermon-*/, quote-*/ (backgrounds, template.css/json)
+├── passages/       # passage JSON, <date>/ decks, previews and slide images
+├── outlines/       # sermon outlines
+└── agent/state.db  # plus token.json, gmail_credentials.json
+```
+
+So `songs/waymaker.md` anywhere in the docs or skills means `$SCROLLER_DATA_DIR/songs/waymaker.md`; `node scripts/data-path.js` prints the resolved directory. Left unset, the data dir is the repo root. The server's `/templates/` serves the data dir's templates first and the repo's page templates and samples second. A private git repo makes a good data dir: it gives the library history, and the email agent's host can clone it.
+
+The tests never read your data dir: they pin `SCROLLER_DATA_DIR` to `tests/fixtures/data`.
+
 #### Configuration
 Edit `config.json` to customize:
 ```json
 {
-  "passagesDir": "./passages",  // Path to passage files
+  "passagesDir": "./passages",  // Passage files, relative to the data dir
   "port": 3000,                 // Server port
   "host": "127.0.0.1"           // Optional; see below
 }
@@ -297,7 +313,7 @@ index-document suffix, because published decks are always explicit
 ### Syncing templates — run this when you change a background
 
 ```bash
-npm run sync-templates              # upload templates/service/*.png
+npm run sync-templates              # upload <data dir>/templates/service/*.png
 npm run sync-templates -- --dry-run # show what would go, change nothing
 ```
 

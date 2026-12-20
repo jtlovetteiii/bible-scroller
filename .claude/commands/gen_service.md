@@ -7,6 +7,16 @@ description: Interactively prompts for the week's order of service — assembled
 
 Each Sunday is assembled from a fixed menu of **segments** whose *theme* is constant but whose *text* changes weekly. This skill asks for this week's specifics segment by segment and writes a **deck JSON** file describing the running order. A deterministic build script (`scripts/build-deck.js`) turns that JSON into the slide HTML. The sermon is produced separately by `gen_slides`; this skill's output is exported to its own image folder that ProPresenter imports alongside the sermon images.
 
+## Where files live
+
+This skill's local data — the song library `songs/` and the decks under `passages/` — lives in the **data dir**, which is not necessarily the repo. Find it once, from the repo root, before touching any of those files:
+
+```bash
+node scripts/data-path.js
+```
+
+Use what it prints as the root of every such path in this skill: `songs/waymaker.md` means `<data dir>/songs/waymaker.md`. (It prints the repo root when `SCROLLER_DATA_DIR` is unset, and then the paths read literally.) Code stays in the repo and keeps repo-relative paths: `scripts/`, `schemas/`, and the page templates `templates/*.html`. Commands below begin with `DATA=$(node scripts/data-path.js);` because each one runs in a fresh shell.
+
 ## Your job
 
 **Emit data, not HTML.** Your entire output is a deck JSON file conforming to `schemas/deck.schema.json`, plus the command that builds it. Never hand-write slide markup, never edit `templates/service-slides-template.html`, never touch the generated `service-preview.html`.
@@ -244,7 +254,7 @@ The flowchart often won't state it. Take it from the email; failing that, assume
 2. Build it:
 
    ```bash
-   node scripts/build-deck.js passages/YYYY-MM-DD/service.deck.json
+   DATA=$(node scripts/data-path.js); node scripts/build-deck.js "$DATA/passages/YYYY-MM-DD/service.deck.json"
    ```
 
    It writes `passages/YYYY-MM-DD/service-preview.html` (creating the folder) plus `service-report.json`, and prints the report as JSON.

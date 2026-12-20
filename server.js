@@ -1,6 +1,7 @@
 const express = require('express');
 const fs = require('fs').promises;
 const path = require('path');
+const { ROOT, dataDir, dataPath } = require('./scripts/data-path');
 
 const app = express();
 
@@ -19,7 +20,11 @@ const PORT = process.env.PORT || config.port;
 // Loopback only by default. Set HOST=0.0.0.0 (or "host" in config.json) to
 // reach the app from another device, e.g. a tablet on the church network.
 const HOST = process.env.HOST || config.host || '127.0.0.1';
-const PASSAGES_DIR = process.env.PASSAGES_DIR || config.passagesDir;
+// Local data (passages, decks, template backgrounds) lives in SCROLLER_DATA_DIR,
+// which mirrors the repo layout; see scripts/data-path.js. passagesDir and
+// PASSAGES_DIR are taken relative to it.
+const DATA_DIR = dataDir();
+const PASSAGES_DIR = path.resolve(DATA_DIR, process.env.PASSAGES_DIR || config.passagesDir || 'passages');
 
 // Middleware
 app.use(express.json());
@@ -32,9 +37,12 @@ for (const file of ['index.html', 'app.js', 'style.css']) {
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 app.use('/fonts', express.static(path.join(__dirname, 'fonts')));
 // Media images and generated slide previews (scripts/build-deck.js writes
-// previews to ./passages/<date>/, and they load backgrounds from /templates/)
-app.use('/passages', express.static(path.join(__dirname, 'passages')));
-app.use('/templates', express.static(path.join(__dirname, 'templates')));
+// previews to passages/<date>/, and they load backgrounds from /templates/).
+// /templates layers the data dir over the repo: the data dir's own templates
+// win, and the repo's page templates and samples show through underneath.
+app.use('/passages', express.static(PASSAGES_DIR));
+app.use('/templates', express.static(dataPath('templates')));
+if (DATA_DIR !== ROOT) app.use('/templates', express.static(path.join(ROOT, 'templates')));
 
 // API: List all passage files
 app.get('/api/passages', async (req, res) => {

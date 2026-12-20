@@ -3,7 +3,7 @@
     cd agent && uv run python -m email_agent.authorize
 
 Opens a browser, asks you to grant `gmail.modify` (read + send), and writes the
-refreshed token to token.json at the repo root.
+refreshed token to config.gmail_token_path (token.json in the data dir).
 
 Note: while the OAuth app's publishing status is "Testing" in Google Cloud Console,
 Google expires the refresh token after 7 days and you must re-run this. Set the app

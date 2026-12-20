@@ -33,8 +33,10 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SRC="$ROOT/templates/service-masters"
-DST="$ROOT/templates/service"
+# Masters and their optimized copies are local data (scripts/data-path.js).
+DATA="$(node "$ROOT/scripts/data-path.js")" || exit 2
+SRC="$DATA/templates/service-masters"
+DST="$DATA/templates/service"
 
 # Target width for the derived copies.
 #

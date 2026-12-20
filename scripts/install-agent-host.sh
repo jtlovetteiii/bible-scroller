@@ -432,11 +432,26 @@ fi
 # --- Gmail: consent is a HUMAN act, in a browser, exactly once. ---
 # The service must never attempt it: load_credentials(allow_interactive=True) is
 # authorize.py's business. A missing token here is a stop, not something to fix.
+# Credentials are local data: they live in SCROLLER_DATA_DIR when .env sets it
+# (scripts/data-path.js), else the checkout itself.
+if command -v node >/dev/null 2>&1; then
+  DATA="$(node "$REPO/scripts/data-path.js")" \
+    || die "SCROLLER_DATA_DIR in $REPO/.env does not resolve to a directory." \
+           "Clone or copy the data directory onto this host first (songs/, templates/, ...)."
+else
+  DATA="$REPO"
+fi
+if [ "$DATA" != "$REPO" ]; then
+  for d in songs templates/service; do
+    [ -d "$DATA/$d" ] || die "data dir $DATA has no $d/ — the agent cannot build decks without it."
+  done
+  ok "data dir $DATA"
+fi
 for f in gmail_credentials.json token.json; do
-  if [ -s "$REPO/$f" ]; then
+  if [ -s "$DATA/$f" ]; then
     ok "$f present"
   else
-    die "missing $REPO/$f — Gmail is not authorized on this host." \
+    die "missing $DATA/$f — Gmail is not authorized on this host." \
         "A human must do this once, in a browser, as $SERVICE_USER:" \
         "  cd $REPO/agent && uv run python -m email_agent.authorize" \
         "The service will never do it for you; it would just fail every minute."

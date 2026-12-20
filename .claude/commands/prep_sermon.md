@@ -12,6 +12,18 @@ Each Sunday, the Pastor of our church prepares a document that outlines the key 
 
 Before you proceed, make sure you've read this app's README file in its entirety and understand what this app does and how it works.
 
+## Where files live
+
+This skill's local data — `outlines/` and `passages/` (the JSON you write and the slide images beside it) — lives in the **data dir**, which is not necessarily the repo. Find it once, from the repo root, before touching any of those files:
+
+```bash
+node scripts/data-path.js
+```
+
+Use what it prints as the root of every such path in this skill: the "passages" folder means `<data dir>/passages/`, and `outlines/2026-06-14.pdf` means `<data dir>/outlines/2026-06-14.pdf`. (It prints the repo root when `SCROLLER_DATA_DIR` is unset, and then the paths read literally.)
+
+## The job
+
 As you'll observe in the README, this app can read Bible passages from JSON files in the "passages" folder. This is where you can help me out: given the name of a sermon, I want you to read the outline, extract the Scripture passages that you find, ignore everything else, and create a JSON file in the "passages" folder that I can load into this app.
 
 Be sure to follow the pattern of existing files in the "passages" folder. In general, these files just contain a JSON array where each entry is a Scripture passage from the outline. Each array entry must contain a "ref" (the chapter, verse, and reference exactly as it appears in the outline), and a "text" (the text of the passage exactly as it appears in the outline).

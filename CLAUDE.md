@@ -17,6 +17,18 @@ This is a web application with a Node.js backend and vanilla JavaScript frontend
 - **passages/**: Directory containing JSON passage files for different services
 - **config.json**: Server configuration (passages directory path, port)
 
+### Local data lives outside the repo (`SCROLLER_DATA_DIR`)
+
+The repo is **public**, so it carries only code and our own samples. The song
+library, template backgrounds and styles, passages and dated decks, outlines, and
+the agent's state/credentials live in the directory named by `SCROLLER_DATA_DIR`
+(root `.env`), which **mirrors the repo layout**: `songs/x.md` means
+`$SCROLLER_DATA_DIR/songs/x.md`. Resolve it with `node scripts/data-path.js`
+(Node: `require('./scripts/data-path')`; Python: `config.DATA_DIR`); unset means
+the repo root. Never commit copyrighted lyrics or third-party images — not even
+as test data: tests use `tests/fixtures/data/` (public-domain hymns and
+same-length placeholder lyrics). See `bs-egz`.
+
 ### Service Slide Builder & Email Agent
 
 A second subsystem, layered on top of the scroller, generates ProPresenter slide
@@ -33,7 +45,7 @@ unattended, driven by an emailed order of service. Full design:
   numbering, backgrounds, seasons, stanza splitting, and **typography**. Pinned by
   `tests/build-deck.test.js` (`npm test`).
 - **`schemas/deck.schema.json`**: the deck JSON contract.
-- **`songs/`**: one Markdown file per song (frontmatter + `## Section` headings).
+- **`songs/`** (in the data dir): one Markdown file per song (frontmatter + `## Section` headings).
   A `|` in a lyric line is a **caesura** — where the renderer may break that line
   if it is too wide, rather than shrinking the whole song. Never shown on a slide.
 - **`agent/`**: the Python Claude Agent SDK harness, Gmail gate/tools, and SQLite

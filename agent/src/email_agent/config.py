@@ -19,6 +19,25 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 
 load_dotenv(REPO_ROOT / ".env")
 
+
+def _data_dir() -> Path:
+    """Where local data lives: SCROLLER_DATA_DIR, mirroring the repo layout
+    (songs/, templates/, passages/, agent/state.db, the Gmail token). Unset means
+    the repo root. Must agree with scripts/data-path.js, which the Node side and
+    the skills use: relative paths are taken from the repo root, ``~`` expands,
+    and set-but-missing is an error rather than a silent fall back to the repo.
+    """
+    raw = os.getenv("SCROLLER_DATA_DIR", "").strip()
+    if not raw:
+        return REPO_ROOT
+    path = (REPO_ROOT / Path(raw).expanduser()).resolve()
+    if not path.is_dir():
+        raise RuntimeError(f"SCROLLER_DATA_DIR is {raw}, but {path} is not a directory")
+    return path
+
+
+DATA_DIR = _data_dir()
+
 # Gmail scopes the agent needs. `gmail.modify` covers read + send + label.
 GMAIL_SCOPES = ["https://www.googleapis.com/auth/gmail.modify"]
 
@@ -38,18 +57,18 @@ class Config:
     #: Only consider mail newer than this many days (avoids replaying the archive).
     lookback_days: int = int(os.getenv("AGENT_LOOKBACK_DAYS", "7"))
 
-    # --- Credentials (never committed; see .gitignore) ---
-    gmail_credentials_path: Path = REPO_ROOT / os.getenv(
+    # --- Credentials (never committed; local data, so under DATA_DIR) ---
+    gmail_credentials_path: Path = DATA_DIR / os.getenv(
         "GMAIL_CREDENTIALS_PATH", "gmail_credentials.json"
     )
-    gmail_token_path: Path = REPO_ROOT / os.getenv("GMAIL_TOKEN_PATH", "token.json")
+    gmail_token_path: Path = DATA_DIR / os.getenv("GMAIL_TOKEN_PATH", "token.json")
 
     # --- State (bs-tiz.2) ---
-    state_db_path: Path = REPO_ROOT / os.getenv("AGENT_STATE_DB", "agent/state.db")
+    state_db_path: Path = DATA_DIR / os.getenv("AGENT_STATE_DB", "agent/state.db")
 
     # --- Deck output / links (bs-tiz.5, bs-tiz.6, bs-tiz.10) ---
     #: Where gen_service writes decks; served by Express during local development.
-    passages_dir: Path = REPO_ROOT / "passages"
+    passages_dir: Path = DATA_DIR / "passages"
 
     #: Public origin of the deck bucket (or a CDN in front of it). Everything the
     #: minister's browser fetches — the deck HTML and the template images it

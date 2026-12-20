@@ -26,7 +26,7 @@ from claude_agent_sdk import (
     query,
 )
 
-from .config import REPO_ROOT, config, assert_agent_auth
+from .config import DATA_DIR, REPO_ROOT, config, assert_agent_auth
 from .publish import PUBLISH_TOOL_NAMES, publish_tools_server
 from .tools import GMAIL_TOOL_NAMES, gmail_tools_server
 
@@ -93,7 +93,9 @@ at the same URL, so a link you already sent keeps working and shows the fix.
 When you do reply, write as a person would: what you built, a link to it, what you want \
 checked, what you still need. Not a status dump.
 
-The repo is at {REPO_ROOT}. Published decks are served at {config.deck_base_url}.
+The repo is at {REPO_ROOT}. Local data (songs/, passages/, templates/) is at {DATA_DIR}: \
+wherever a skill names one of those folders, it means the one under {DATA_DIR}. \
+Published decks are served at {config.deck_base_url}.
 """
 
 
@@ -148,6 +150,9 @@ async def _run(thread_id: str, msg_id: str, session_id: str | None) -> str | Non
     options = ClaudeAgentOptions(
         model=config.agent_model,
         cwd=str(REPO_ROOT),
+        # The song library and decks live outside the repo when SCROLLER_DATA_DIR
+        # is set; the CLI only works freely inside the dirs it is given.
+        add_dirs=[str(DATA_DIR)] if DATA_DIR != REPO_ROOT else [],
         system_prompt=SYSTEM_PROMPT,
         mcp_servers={"gmail": gmail_tools_server(), "deck": publish_tools_server()},
         # setting_sources=["project"] is what makes the SDK read the repo's

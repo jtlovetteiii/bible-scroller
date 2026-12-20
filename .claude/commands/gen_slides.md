@@ -7,6 +7,16 @@ description: Reads a full sermon outline and generates an HTML slide preview usi
 
 Each Sunday, the Pastor prepares a sermon outline. Before running `prep_sermon`, this skill generates an HTML slide preview that can be reviewed, tweaked, and exported to JPEG images. Those images are then picked up automatically by `prep_sermon`.
 
+## Where files live
+
+This skill's local data — `outlines/`, `passages/`, and the templates under `templates/` (backgrounds, `template.css`/`template.json`, quote portraits) — lives in the **data dir**, which is not necessarily the repo. Find it once, from the repo root, before touching any of those files:
+
+```bash
+node scripts/data-path.js
+```
+
+Use what it prints as the root of every such path in this skill: `passages/YYYY-MM-DD/slides-preview.html` means `<data dir>/passages/YYYY-MM-DD/slides-preview.html`. (It prints the repo root when `SCROLLER_DATA_DIR` is unset, and then the paths read literally.) Code stays in the repo and keeps repo-relative paths: `scripts/`, `schemas/`, and the page templates `templates/*.html`. A template folder such as `templates/sermon-nativity/` is looked up in `<data dir>/templates/` first and the repo's `templates/` second; the server serves `/templates/` the same way. Commands below begin with `DATA=$(node scripts/data-path.js);` because each one runs in a fresh shell.
+
 ## Your job
 
 Your job is narrow: **generate only the `<div class="slide">...</div>` elements** (with their `.slide-label` companions). You will splice them into an existing HTML template — you must not regenerate the CSS, the export button, or the JavaScript.
@@ -22,7 +32,7 @@ The argument provides two things:
 Read the chosen outline, extracting any images the pastor embedded in it:
 
 ```bash
-node scripts/read-outline.js "outlines/FILENAME.docx" --media passages/YYYY-MM-DD/illustrations
+DATA=$(node scripts/data-path.js); node scripts/read-outline.js "$DATA/outlines/FILENAME.docx" --media "$DATA/passages/YYYY-MM-DD/illustrations"
 ```
 
 This prints the outline's text in order (Word list items prefixed `• `) and writes each embedded image to `passages/YYYY-MM-DD/illustrations/illustrationN.ext`, printing an `[IMAGE N] illustrations/illustrationN.jpeg  WxH  "alt text"` line exactly where the image sits in the outline. No pandoc needed. Keep images in the `illustrations/` subfolder: `prep_sermon` treats every image directly in `passages/YYYY-MM-DD/` as a deck slide.
@@ -359,7 +369,7 @@ The slides are projected in a sanctuary; text that is merely legible on a laptop
 
 ```bash
 npm start   # if the server is not already running
-node scripts/check-slides.js passages/YYYY-MM-DD/slides-preview.html
+DATA=$(node scripts/data-path.js); node scripts/check-slides.js "$DATA/passages/YYYY-MM-DD/slides-preview.html"
 ```
 
 The script renders every slide with **html2canvas — the same renderer the Export button uses** — and writes `passages/YYYY-MM-DD/.check/`:
@@ -395,7 +405,7 @@ Delete `passages/YYYY-MM-DD/.check/` when you are done; it is review scratch, no
 When the user approves the slides — "OK, let's export them", "export", "looks good, ship it" — export them yourself:
 
 ```bash
-node scripts/check-slides.js passages/YYYY-MM-DD/slides-preview.html --export
+DATA=$(node scripts/data-path.js); node scripts/check-slides.js "$DATA/passages/YYYY-MM-DD/slides-preview.html" --export
 rm -rf passages/YYYY-MM-DD/.check
 ```
 

@@ -1,5 +1,6 @@
 'use strict';
 
+const { FIXTURE_DATA } = require('./fixture-data');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

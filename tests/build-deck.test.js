@@ -13,6 +13,7 @@
  *   npm run test:update       # re-record the goldens after an intended change
  */
 
+const { FIXTURE_DATA } = require('./fixture-data');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -233,7 +234,7 @@ test('an unmarked over-wide line shrinks the song AND names the line to mark', (
   // The fallback. The deck still builds — a long line must never block the
   // operator's whole deck — but the report says exactly which line to mark and how,
   // so the fix lands in the song file rather than being rediscovered every week.
-  const stub = path.join(ROOT, 'songs', 'zz-test-unmarked.md');
+  const stub = path.join(FIXTURE_DATA, 'songs', 'zz-test-unmarked.md');
   fs.writeFileSync(
     stub,
     '---\ntitle: Unmarked\ntype: hymn\nverified: true\n---\n\n' +
@@ -258,7 +259,7 @@ test('an unmarked over-wide line shrinks the song AND names the line to mark', (
 test('a line that fits at no size and cannot be broken is a loud warning', () => {
   // The floor is the operator's readability limit for the back of the sanctuary,
   // so the script will not go below it. This line WILL wrap — say so.
-  const stub = path.join(ROOT, 'songs', 'zz-test-toolong.md');
+  const stub = path.join(FIXTURE_DATA, 'songs', 'zz-test-toolong.md');
   const tooLong = 'Magnificent'.padEnd(11) + ' magnificent'.repeat(8);
   fs.writeFileSync(stub, `---\ntitle: Too Long\ntype: hymn\nverified: true\n---\n\n## Verse 1\n${tooLong}\n`);
 
