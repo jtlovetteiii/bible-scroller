@@ -83,6 +83,41 @@
 
     /* ── Title Slide ───────────────────────────────────── */
 
+    /* A title slide carries three independent choices, as classes on
+       .title-slide (each template records its own in template.json):
+         style      title-classic (Big Caslon capitals, dot ornament; default)
+                    title-star    (Hoefler Text, glowing ✦ ornament)
+         alignment  align-left | align-center | align-right
+         palette    palette-warm (ivory/gold; default) | palette-cool
+                    (white/silver-blue) | palette-light (dark ink, for
+                    bright backgrounds)
+       Where the block sits on the slide, and any scrim behind it, belong
+       to the template's template.css. The ornament is real elements (not
+       ::before/::after), so html2canvas exports it. */
+    .slide {
+      --title-ink: #f4ead6;
+      --title-accent: #d9b46c;
+      --title-shadow: 0 2px 4px rgba(0,0,0,0.7), 0 0 28px rgba(0,0,0,0.55);
+      --title-glow: rgba(255,214,140,0.85);
+      --title-emph: #f6d899;
+    }
+
+    .slide.palette-cool {
+      --title-ink: #f6f9fd;
+      --title-accent: #bcd0ea;
+      --title-shadow: 0 2px 4px rgba(4,10,30,0.75), 0 0 28px rgba(4,10,30,0.55);
+      --title-glow: rgba(205,222,255,0.85);
+      --title-emph: #d8e7fa;
+    }
+
+    .slide.palette-light {
+      --title-ink: #2a2117;
+      --title-accent: #8a6220;
+      --title-shadow: 0 1px 2px rgba(255,255,255,0.6), 0 0 24px rgba(255,255,255,0.75);
+      --title-glow: rgba(255,255,255,0.8);
+      --title-emph: #6e4a12;
+    }
+
     .title-slide .content {
       position: absolute;
       inset: 0;
@@ -90,38 +125,100 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: white;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.45), 0 1px 3px rgba(0,0,0,0.6);
+      text-align: center;
+      padding: 0 110px;
+      color: var(--title-ink);
+      text-shadow: var(--title-shadow);
     }
+
+    .title-slide.align-left .content  { align-items: flex-start; text-align: left; }
+    .title-slide.align-right .content { align-items: flex-end;   text-align: right; }
 
     .title-slide .series {
-      font-size: 44px;
-      font-weight: 300;
-      font-style: italic;
-      letter-spacing: 0.04em;
-      margin-bottom: 16px;
-    }
-
-    .title-slide .divider {
-      width: 380px;
-      height: 1px;
-      background: rgba(255,255,255,0.55);
+      font-family: 'Hoefler Text', 'Big Caslon', serif;
+      font-size: 34px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--title-ink);
       margin-bottom: 22px;
     }
 
     .title-slide .title {
-      font-size: 90px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      text-align: center;
       margin-bottom: 20px;
-      line-height: 1.1;
     }
 
+    /* Baskerville's italic has lining figures, so "1:26–38" sits on the
+       line. Semibold and full ink: a reference has no context to read it by,
+       and thin, tinted italic was the first thing lost from the back row. */
     .title-slide .scripture-ref {
-      font-size: 38px;
-      font-weight: 300;
+      font-family: 'Baskerville', 'Hoefler Text', serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 58px;
+      letter-spacing: 0.01em;
+      color: var(--title-ink);
+    }
+
+    /* Ornament: hairline, gem, hairline, fading away from the gem. Aligned
+       left or right, the gem leads and a single hairline trails off. */
+    .ornament {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 560px;
+      margin: 8px 0 28px;
+    }
+
+    .ornament .rule {
+      flex: 1;
+      height: 2px;
+    }
+
+    .ornament .lead  { background: linear-gradient(90deg, transparent, var(--title-accent)); }
+    .ornament .trail { background: linear-gradient(90deg, var(--title-accent), transparent); }
+    .align-left .ornament  { width: 470px; }
+    .align-left .ornament .lead   { display: none; }
+    .align-right .ornament { width: 470px; flex-direction: row-reverse; }
+    .align-right .ornament .lead  { display: none; }
+    .align-right .ornament .trail { background: linear-gradient(270deg, var(--title-accent), transparent); }
+
+    .ornament .gem {
+      color: var(--title-accent);
+      font-size: 34px;
+      line-height: 1;
+      text-shadow: 0 0 14px var(--title-glow), 0 0 4px var(--title-glow);
+    }
+
+    /* Classic: spaced capitals, a dot for the gem. */
+    .title-classic .title {
+      font-family: 'Big Caslon', 'Hoefler Text', serif;
+      font-weight: 500;
+      font-size: 86px;
+      text-transform: uppercase;
       letter-spacing: 0.06em;
+      line-height: 1.04;
+    }
+
+    .title-classic .ornament .gem {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      font-size: 0;
+      color: transparent;
+      background: var(--title-accent);
+      box-shadow: 0 0 8px var(--title-glow);
+    }
+
+    /* Star: mixed-case Hoefler Text, a glowing four-point star. */
+    .title-star .title {
+      font-family: 'Hoefler Text', 'Big Caslon', serif;
+      font-weight: 400;
+      font-size: 118px;
+      line-height: 1.0;
+    }
+
+    .title-star .scripture-ref {
+      font-size: 60px;
     }
 
     /* ── Scripture / Special Slide ─────────────────────── */
@@ -134,7 +231,7 @@
       justify-content: center;
       padding: 80px 110px;
       color: white;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.5), 0 1px 3px rgba(0,0,0,0.7);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.7), 0 0 26px rgba(0,0,0,0.55);
     }
 
     .scripture-slide .verse-text {
@@ -155,8 +252,113 @@
       text-shadow: 0 1px 5px rgba(0,0,0,0.8);
     }
 
+    /* ── Statement Slide ───────────────────────────────── */
+
+    /* The pastor's summary statements (not Scripture), set as "the band".
+       Most are a two-part comparison: the .setup floats above, on the
+       image, and the .payoff (the half the pastor is landing) sits in a
+       dark full-width band between gold hairlines. The band, not a size
+       jump, separates the halves, so long payoffs wrap gracefully and a
+       statement with no second half is simply a .payoff in the band.
+       .emphasis marks the contrasting pair, one phrase in each half. */
+    .statement-slide .content {
+      align-items: stretch;
+      text-align: center;
+      padding: 0;
+    }
+
+    .statement-slide .verse-text {
+      width: 100%;
+      line-height: 1.35;
+    }
+
+    .statement-slide .setup {
+      font-size: 46px;
+      font-weight: 300;
+      font-style: italic;
+      color: rgba(255,255,255,0.85);
+      padding: 0 90px;
+      margin-bottom: 34px;
+    }
+
+    .statement-slide .payoff {
+      font-size: 48px;
+      padding: 34px 60px 38px;
+      background: linear-gradient(90deg,
+                  rgba(8,3,1,0) 0%,
+                  rgba(8,3,1,0.78) 18%,
+                  rgba(8,3,1,0.78) 82%,
+                  rgba(8,3,1,0) 100%);
+      border-top: 2px solid rgba(255,230,191,0.55);
+      border-bottom: 2px solid rgba(255,230,191,0.55);
+    }
+
+    /* ── Image Slide ───────────────────────────────────── */
+
+    /* An illustration from the outline, shown whole on black and scaled
+       to fill the slide (up or down) without cropping or stretching. It is
+       a background-size: contain div, not an <img> with object-fit, because
+       html2canvas ignores object-fit on export. */
+    .image-slide {
+      background: #000;
+    }
+
+    .image-slide .illustration {
+      position: absolute;
+      inset: 0;
+      background-size: contain;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* ── Quote Slide ───────────────────────────────────── */
+
+    /* A quotation from someone other than Scripture, on that person's own
+       background (templates/quote-<slug>/quote.png). These are only the
+       defaults: each background's quote.css, scoped to .quote-<slug>, moves
+       the text box clear of the portrait, sets a text color that reads on
+       that image, and picks the attribution's corner.
+
+       .content is anchored at the top, not centered, so a quote split
+       across slides starts on the same line every time. The attribution is
+       pinned to a corner rather than following the text, so it stays put
+       while the quote continues onto the next slide. */
+    .quote-slide .content {
+      position: absolute;
+      top: 120px;
+      left: 100px;
+      width: 760px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      color: white;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.7), 0 0 24px rgba(0,0,0,0.5);
+    }
+
+    .quote-slide .quote-text {
+      font-size: 54px;
+      font-style: italic;
+      line-height: 1.35;
+    }
+
+    .quote-slide .quote-attribution {
+      position: absolute;
+      left: 100px;
+      bottom: 50px;
+      font-size: 40px;
+      letter-spacing: 0.05em;
+      color: rgba(255,255,255,0.88);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+    }
+
     /* ── Main Point Slide ──────────────────────────────── */
 
+    /* Echoes the title slide: the qualifier in spaced capitals in the
+       accent color, the statement in the template's title face, and the
+       title's ornament beneath. Classes as on the title slide: the style
+       (title-classic / title-star) and the template's content palette.
+       align-left keeps the block centered on the slide but starts the
+       qualifier and ornament at the statement's first letter. */
     .main-point-slide .content {
       position: absolute;
       inset: 0;
@@ -164,26 +366,49 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      text-align: center;
       padding: 60px;
-      color: white;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.6), 0 1px 3px rgba(0,0,0,0.8);
+      color: var(--title-ink);
+      text-shadow: var(--title-shadow);
+    }
+
+    .main-point-slide.align-left .content {
+      display: grid;
+      place-content: center;
+      justify-items: start;
+      text-align: left;
     }
 
     .main-point-slide .qualifier {
-      font-size: 54px;
-      font-weight: 300;
-      letter-spacing: 0.04em;
-      text-align: center;
-      margin-bottom: 12px;
+      font-family: 'Hoefler Text', 'Big Caslon', serif;
+      font-size: 40px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--title-ink);
+      margin-bottom: 14px;
     }
 
     .main-point-slide .statement {
-      font-size: 88px;
-      font-weight: 600;
+      font-family: 'Big Caslon', 'Hoefler Text', serif;
+      font-size: 80px;
+      font-weight: 500;
       letter-spacing: 0.01em;
-      text-align: center;
-      line-height: 1.15;
+      line-height: 1.1;
     }
+
+    .main-point-slide.title-star .statement {
+      font-family: 'Hoefler Text', 'Big Caslon', serif;
+      font-weight: 400;
+      font-size: 84px;
+    }
+
+    .main-point-slide .ornament {
+      width: 520px;
+      margin: 30px 0 0;
+    }
+
+    .main-point-slide.align-left .ornament { width: 430px; }
 
     /* ── Sub-point Slide ───────────────────────────────── */
 
@@ -195,7 +420,7 @@
       justify-content: center;
       padding: 80px 130px;
       color: white;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.55), 0 1px 3px rgba(0,0,0,0.75);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.7), 0 0 26px rgba(0,0,0,0.55);
     }
 
     .sub-point-slide .points {
@@ -210,24 +435,61 @@
       line-height: 1.4;
     }
 
+    /* Emphasis: warm tint + weight carry it; a glow alone washes out over
+       light backgrounds, so the dark shadow comes first to anchor it. */
     .emphasis {
+      font-weight: 600;
+      color: #ffe6bf;
       text-shadow:
-        0 0 12px rgba(255,235,200,0.95),
-        0 0 28px rgba(255,210,150,0.7),
-        0 0 50px rgba(255,190,100,0.4);
+        0 2px 4px rgba(0,0,0,0.7),
+        0 0 10px rgba(255,225,180,0.75),
+        0 0 26px rgba(255,200,140,0.45);
     }
 
+    /* Sits inside the frame line drawn into the sub-point backgrounds */
     .sub-point-slide .section-label {
       position: absolute;
-      bottom: 16px;
-      left: 52px;
-      font-size: 36px;
+      bottom: 40px;
+      left: 64px;
+      font-size: 40px;
       font-weight: 300;
       font-style: italic;
-      color: rgba(255,255,255,0.7);
-      text-shadow: 0 1px 5px rgba(0,0,0,0.8);
+      color: rgba(255,255,255,0.9);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85), 0 0 18px rgba(0,0,0,0.5);
+    }
+
+    /* With the template's content palette class, the emphasis and the
+       section label take the palette's colors (gold on warm templates,
+       silver-blue on cool), tying the stack to the title and main points.
+       The label is small, so it is full ink, not the accent color. */
+    .sub-point-slide[class*="palette-"] .emphasis {
+      color: var(--title-emph);
+      text-shadow: 0 2px 4px rgba(0,0,0,0.7), 0 0 10px var(--title-glow), 0 0 26px rgba(0,0,0,0.3);
+    }
+
+    .sub-point-slide[class*="palette-"] .section-label {
+      font-family: 'Hoefler Text', 'Big Caslon', serif;
+      font-size: 34px;
+      font-style: normal;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--title-ink);
+      bottom: 42px;
+    }
+
+    /* ── Scrim ─────────────────────────────────────────── */
+
+    /* Every slide carries <div class="scrim"></div> right after .bg. It is
+       invisible unless the template's template.css gives it a background,
+       e.g. a tint behind the title where that template's image is bright.
+       A real element, not ::before — html2canvas drops pseudo-elements. */
+    .slide .scrim {
+      position: absolute;
+      inset: 0;
     }
   </style>
+<!-- TEMPLATE_CSS -->
 </head>
 <body>
 

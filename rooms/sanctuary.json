@@ -1,0 +1,19 @@
+{
+  "name": "Sanctuary, back pew",
+  "notes": "Measured 2026-12-13 from the balcony, at the same distance from the screens as the back pew. iPhone 16 photo (EXIF: 36mm equivalent, 4:3, 5712px wide). The left screen is unobstructed and the smaller of the two from this seat (about 7.9 degrees; the right, partly hidden by a pendant light, is about 8.6). Readability calibrated against the 2026-12-13 service: the italic title reference was hard to read, the 30px section label was just readable, everything else read well. The photo's color balance and exposure were not reliable, so black_floor is an estimate, not a measurement.",
+  "screen": {
+    "photo": {
+      "image_width_px": 5712,
+      "aspect": "4:3",
+      "focal_35mm": 36,
+      "screen_left_px": 608,
+      "screen_right_px": 1501
+    }
+  },
+  "acuity_arcmin": 1,
+  "black_floor": 0.4,
+  "legibility": {
+    "min_arcmin": 5.8,
+    "comfortable_arcmin": 7
+  }
+}
