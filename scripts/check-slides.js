@@ -9,7 +9,7 @@
  * (default: passages/<date>/.check/):
  *   - report.txt        unintended line wraps, overflow, text off the slide
  *   - contact-sheet.png every slide as html2canvas renders it, numbered
- *   - slideN.png        each slide at full size
+ *   - slideN.jpg        each slide at full size
  *   - back-row.png      every slide as the farthest seat sees it (see below)
  *   - legibility.txt    every line of text's size as seen from that seat
  *
@@ -230,9 +230,11 @@ function inPageCheck(opts) {
           useCORS: true,
           logging: false,
         });
-        out.slides.push(canvas.toDataURL('image/png'));
+        // Per-slide review images are JPEG: as PNG, a deck with photographs
+        // made the result too large for --dump-dom to return (~100 MB for 23 slides).
+        out.slides.push(canvas.toDataURL('image/jpeg', 0.92));
         const seen = backRow(canvas, canvas.width, canvas.height);
-        out.backrow.push(seen.toDataURL('image/png'));
+        out.backrow.push(seen.toDataURL('image/jpeg', 0.92));
         if (opts.export) {
           if (i === 0) {
             // Slide0: solid black at the deck's resolution.
@@ -306,15 +308,19 @@ function main() {
   fs.writeFileSync(probe, html.replace('</body>', `<script>(${inPageCheck})(${JSON.stringify({ export: doExport, room })});</script>\n</body>`));
 
   let dom;
+  // Its own throwaway profile: sharing the default one with a Chrome the user
+  // has open can leave headless Chrome waiting on the profile lock forever.
+  const profile = fs.mkdtempSync(path.join(require('os').tmpdir(), 'check-slides-'));
   try {
     const url = `http://localhost:${PORT}/${path.relative(DATA_DIR, probe).split(path.sep).join('/')}`;
     dom = execFileSync(chrome, [
-      '--headless=new', '--disable-gpu', '--hide-scrollbars',
+      '--headless=new', '--disable-gpu', '--hide-scrollbars', `--user-data-dir=${profile}`,
       '--window-size=1600,1000', '--virtual-time-budget=120000',
       '--dump-dom', url,
     ], { maxBuffer: 512 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
   } finally {
     fs.unlinkSync(probe);
+    fs.rmSync(profile, { recursive: true, force: true });
   }
 
   const m = dom.match(/<pre id="check-slides-result">([\s\S]*?)<\/pre>/);
@@ -331,9 +337,9 @@ function main() {
 
   fs.mkdirSync(outDir, { recursive: true });
   const png = dataUrl => Buffer.from(dataUrl.split(',')[1], 'base64');
-  result.slides.forEach((d, i) => fs.writeFileSync(path.join(outDir, `slide${i + 1}.png`), png(d)));
+  result.slides.forEach((d, i) => fs.writeFileSync(path.join(outDir, `slide${i + 1}.jpg`), png(d)));
   fs.writeFileSync(path.join(outDir, 'contact-sheet.png'), png(result.sheet));
-  result.backrow.forEach((d, i) => fs.writeFileSync(path.join(outDir, `back-row${i + 1}.png`), png(d)));
+  result.backrow.forEach((d, i) => fs.writeFileSync(path.join(outDir, `back-row${i + 1}.jpg`), png(d)));
   fs.writeFileSync(path.join(outDir, 'back-row.png'), png(result.backSheet));
 
   const roomLine = `Back row: ${room.name} (${room.source}): screen spans ${room.screenAngleDeg.toFixed(1)}°; ` +
@@ -353,7 +359,7 @@ function main() {
   const outRel = f => path.relative(process.cwd(), path.join(outDir, f));
   console.log(`\nContact sheet: ${outRel('contact-sheet.png')}`);
   console.log(`Back-row view: ${outRel('back-row.png')}`);
-  console.log(`Per-slide images: ${path.relative(process.cwd(), outDir)}/slideN.png, back-rowN.png; sizes in ${outRel('legibility.txt')}`);
+  console.log(`Per-slide images: ${path.relative(process.cwd(), outDir)}/slideN.jpg, back-rowN.jpg; sizes in ${outRel('legibility.txt')}`);
 
   if (doExport) {
     if (result.problems.length) {

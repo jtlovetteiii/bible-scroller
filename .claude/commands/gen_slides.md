@@ -374,8 +374,8 @@ DATA=$(node scripts/data-path.js); node scripts/check-slides.js "$DATA/passages/
 
 The script renders every slide with **html2canvas — the same renderer the Export button uses** — and writes `passages/YYYY-MM-DD/.check/`:
 - `report.txt`: unintended wraps, overflow, text off the slide, quote text running into its attribution, and **text too small to read from the back row**, plus back-row warnings that do not block export.
-- `contact-sheet.png` (all slides, numbered) and `slideN.png` (full size).
-- **`back-row.png`** (and `back-rowN.png`): every slide as the farthest seat sees it, using the room profile named in `config.json` (see `rooms/README.md`): reduced to the detail the eye resolves at the screen's apparent size, and washed out by room light.
+- `contact-sheet.png` (all slides, numbered) and `slideN.jpg` (full size).
+- **`back-row.png`** (and `back-rowN.jpg`): every slide as the farthest seat sees it, using the room profile named in `config.json` (see `rooms/README.md`): reduced to the detail the eye resolves at the screen's apparent size, and washed out by room light.
 - `legibility.txt`: every line of text's letter size as an angle from that seat.
 
 It exits 1 if the report has problems.

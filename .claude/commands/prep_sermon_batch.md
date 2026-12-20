@@ -31,7 +31,7 @@ All of `outlines/`, `passages/` and `templates/` are under `$DATA` (see "Where f
 
 1. **Never overwrite a reviewed week.** If `$DATA/passages/DATE.json` or `$DATA/passages/DATE/slides-preview.html` already exists and the argument does not include `--replace`, stop: write nothing, and report that the week already exists.
 2. Copy (do not move) the manuscript to `$DATA/outlines/DATE_manuscript.docx`.
-3. Start the server if it is not running (`curl -s localhost:3000 >/dev/null || (npm start &)`), since the readability pass needs it. Stop it at the end only if you started it.
+3. The readability pass needs a server **serving this data dir**. Something answering on port 3000 is not enough, since it may be an old server or another app. Check `curl -s -o /dev/null -w '%{http_code}' localhost:3000/TEMPLATE/title.jpeg` returns 200. If not, start one on a free port (`PORT=3100 npm start &`) and run `check-slides.js` with that `PORT`. Stop it at the end only if you started it.
 
 ## Read the manuscript
 
@@ -76,7 +76,7 @@ Follow `gen_slides.md` from **Room limits** onward (its `templates/slides-templa
 - **Special scripture slides**: only the rule `gen_slides` already states (a verse before the series title is an opening attention-getter, so give it a special slide). The verse **also** stays in the scroller JSON. No other special slides; report which verse, if any.
 - **Quotes**: a quote slide only when the paragraph ends with a name in parentheses **and** `templates/quote-SLUG/` already exists for that person. Otherwise make it a statement slide with the attribution as the last line, and report it as *possible quote*. Never create a new quote folder in batch mode.
 - **Template**: use the given template's `template.json`. If it has none, choose as `gen_slides` describes and report your choices; do **not** write `template.json` or `template.css` for it.
-- **Readability pass**: required, as written, except that template-wide fixes (`template.css`, `slides-template.html`, a quote's `quote.css`) are **not** made in batch mode. Fix what you can on the slide itself (line breaks, the long-point font override), and report anything that needs a template change. To save time, look at `back-row.png` and the contact sheet, and open a full-size `slideN.png` only for slides the report or the contact sheet flags.
+- **Readability pass**: required, as written, except that template-wide fixes (`template.css`, `slides-template.html`, a quote's `quote.css`) are **not** made in batch mode. Fix what you can on the slide itself (line breaks, the long-point font override), and report anything that needs a template change. To save time, look at `back-row.png` and the contact sheet, and open a full-size `slideN.jpg` only for slides the report or the contact sheet flags.
 - **Export**: when the report is clean, export without waiting for approval (`gen_slides`' **Export** step). If it will not come clean after three rounds of fixes, do not export; report the remaining problems and continue to the JSON without a media array.
 
 ## Passages JSON (`prep_sermon`, batch overrides)
