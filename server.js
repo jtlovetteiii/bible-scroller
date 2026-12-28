@@ -31,7 +31,7 @@ app.use(express.json());
 
 // Serve only what the browser needs. The repo root also holds the email
 // agent's OAuth token and credentials, so it must never be served wholesale.
-for (const file of ['index.html', 'app.js', 'style.css']) {
+for (const file of ['index.html', 'app.js', 'style.css', 'presenter.html', 'presenter.js', 'presenter.css']) {
   app.get(`/${file}`, (req, res) => res.sendFile(path.join(__dirname, file)));
 }
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));

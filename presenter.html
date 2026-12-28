@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presenter View — Scripture Scroller</title>
+    <link rel="stylesheet" href="presenter.css">
+</head>
+<body class="disconnected">
+    <header>
+        <div id="file-menu">
+            <button id="file-button" aria-haspopup="true" aria-expanded="false">
+                <span id="file-name">No service loaded</span> <span aria-hidden="true">▾</span>
+            </button>
+            <div id="file-list" hidden></div>
+        </div>
+        <span id="notice" role="status"></span>
+        <div id="link">
+            <span id="link-light"></span>
+            <span id="link-text">Looking for projector…</span>
+            <button id="link-button">Launch</button>
+        </div>
+        <button id="black-button" aria-pressed="false">Fade to black <kbd>.</kbd></button>
+    </header>
+
+    <main>
+        <section id="scripture" class="track">
+            <h2>Verses <span class="count"></span><span class="live"></span></h2>
+            <div class="items"></div>
+        </section>
+        <section id="media" class="track">
+            <h2>Media <span class="count"></span><span class="live"></span></h2>
+            <div class="items"></div>
+        </section>
+    </main>
+
+    <footer>
+        <span><kbd>Space</kbd> next</span>
+        <span><kbd>⇧ Space</kbd> previous</span>
+        <span><kbd>↓</kbd><kbd>↑</kbd> scroll</span>
+        <span><kbd>→</kbd> jump down</span>
+        <span><kbd>M</kbd> switch</span>
+        <span><kbd>⇧ M</kbd> advance + switch</span>
+        <span><kbd>B</kbd> dim verses</span>
+        <span><kbd>.</kbd> black</span>
+        <span><kbd>T</kbd> theme</span>
+    </footer>
+
+    <script src="presenter.js"></script>
+</body>
+</html>

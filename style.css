@@ -154,6 +154,21 @@ body.light-theme #media-container {
     font-size: 1.5rem;
 }
 
+/* Fade to black, above everything else on the page */
+#blackout {
+    position: fixed;
+    inset: 0;
+    background-color: #000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1s ease-in-out;
+    z-index: 10000;
+}
+
+#blackout.visible {
+    opacity: 1;
+}
+
 /* Individual verse sections */
 .verse-section {
     margin-bottom: 8vh;

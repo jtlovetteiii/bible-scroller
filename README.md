@@ -119,16 +119,32 @@ scripture-scroller/
 | Key | Action |
 |-----|--------|
 | **Space** | Advance forward (scroll to next verse in Scripture mode, or next media slide in Media mode) |
+| **Shift+Space** | Go back one (previous verse, or previous media slide) |
 | **→** | Jump down incrementally within current passage (instant, no smooth scroll - ideal for low-performance PCs) |
 | **↓** | Smooth scroll down within passage (Scripture mode) OR advance to next media slide (Media mode) |
 | **↑** | Smooth scroll up within passage (Scripture mode) OR go back to previous media slide (Media mode) |
 | **M** | Toggle between Scripture mode and Media mode (sequenced "settle" transition) |
 | **Shift+M** | Same toggle, but first advance the mode you're switching *to* by one (next passage or next slide) — for sermons that alternate point → passage → point. Stays put at the end of a stack |
 | **B** | Toggle bookmark mode (fade content for sermon pauses) |
+| **.** | Fade the whole screen to black, and back. Navigation still works underneath |
+| **P** | Open the presenter view |
 | **T** | Toggle light/dark theme |
 | **F** | Open file browser to load/manage passage files |
 | **E** | Enter Edit mode |
 | **S** | Enter Style mode |
+
+#### Presenter View (press **P**, or open `/presenter.html`)
+A second window for the operator's monitor, showing every verse and slide at once.
+
+1. Set the projector up as an *extended* display, not mirrored.
+2. Press **P** in the scroller, and drag the presenter window to your own monitor.
+3. Put the scroller window on the projector and make it fullscreen.
+
+- **Click any verse or slide** to show it immediately. Space then continues from there.
+- Navigation keys work the same from either window. Edit and Style stay in the scroller.
+- The `SPACE` and `⇧M` labels mark what those keys would show next.
+- The date at top left loads another service without showing the file list on the projector.
+- Both windows must be in the same browser on the same computer. The scroller keeps working if the presenter view is closed.
 
 #### Edit Mode (press **E** to enter, **Esc** to exit)
 | Action | Control |

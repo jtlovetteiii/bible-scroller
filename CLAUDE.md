@@ -14,6 +14,7 @@ This is a web application with a Node.js backend and vanilla JavaScript frontend
 - **index.html**: Main presentation interface and entry point
 - **app.js**: Core scrolling logic, keyboard navigation, and passage rendering
 - **style.css**: Typography, themes (light/dark modes), and scroll transitions
+- **presenter.html/js/css**: Operator's second window. Holds no presentation state: `app.js` owns it, publishes it over a `BroadcastChannel`, and accepts commands (protocol documented in `app.js`, "Presenter link"). All navigation goes through `goToPassage` / `goToMedia`
 - **passages/**: Directory containing JSON passage files for different services
 - **config.json**: Server configuration (passages directory path, port)
 
@@ -124,12 +125,15 @@ This project has no frontend build system. Development workflow:
 
 ### Navigation Controls
 - **Space**: Jump to next passage section
+- **Shift+Space**: Back to the previous passage / slide
 - **→ (Right Arrow)**: Jump incrementally within current passage (instant, no smooth scroll)
 - **↓ (Down Arrow)**: Smooth continuous scroll within current passage (hold to scroll)
 - **↑ (Up Arrow)**: Smooth continuous scroll up within current passage
 - **M**: Toggle between Scripture and Media modes
 - **Shift+M**: Advance the other mode one item (next passage / next slide), then switch to it
 - **B**: Toggle bookmark mode (blank screen)
+- **.**: Fade the whole screen to black and back
+- **P**: Open the presenter view
 - **T**: Toggle light/dark theme
 - **F**: Open file browser
 - **E**: Enter edit mode

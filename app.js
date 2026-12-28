@@ -26,6 +26,7 @@ let hasShownMedia = false; // Shift+M's first trip to media shows slide 0, not 1
 let presentationMode = 'scripture'; // scripture or media
 let isPartiallyScrolled = false; // Track if we're mid-passage
 let isBlanked = false; // Track if content is blanked (bookmark mode)
+let isBlack = false; // Track fade to black (covers scripture and media alike)
 let stickyWasVisible = false; // Track sticky reference state before blanking
 let isLightTheme = false; // Track current theme state
 let currentMode = 'normal'; // Track current mode: 'normal', 'edit', 'style'
@@ -40,6 +41,8 @@ const PASSAGE_EDGE_MARGIN = 50;  // pixels of slack at a passage's top/bottom ed
 const TRANSITION_MIN_MS = 700;   // Space: shortest passage-to-passage transition
 const TRANSITION_MAX_MS = 1400;  // Space: longest passage-to-passage transition
 const TRANSITION_MS_PER_PX = 0.5;
+const JUMP_OUT_MS = 250;         // jumps past a neighbour fade instead of scrolling through what's between
+const JUMP_IN_MS = 450;
 
 // Render all verses to the DOM
 function renderVerses() {
@@ -79,6 +82,8 @@ function renderVerses() {
     if (currentMode === 'edit') {
         enableEditing();
     }
+
+    publishState();
 }
 
 // Initialize the scroller
@@ -93,6 +98,9 @@ function init() {
 
     // Set up file browser
     initFileBrowser();
+
+    // Answer the presenter view, if one is open
+    initPresenterLink();
 
     // Hide controls hint after a few seconds
     setTimeout(() => {
@@ -132,9 +140,13 @@ function handleKeyPress(event) {
     // Navigation keys only work in normal mode
     if (currentMode === 'normal') {
         if (event.key === ' ') {
-            // Spacebar: Jump to next passage or media
+            // Spacebar: next passage or media; Shift+Space: previous
             event.preventDefault();
-            jumpToNextPassage();
+            if (event.shiftKey) {
+                navigatePrevious();
+            } else {
+                jumpToNextPassage();
+            }
         } else if (event.key === 'ArrowDown') {
             event.preventDefault();
             if (presentationMode === 'media') {
@@ -160,6 +172,13 @@ function handleKeyPress(event) {
         } else if (event.key === 'b' || event.key === 'B') {
             event.preventDefault();
             toggleBlank();
+        } else if (event.key === '.') {
+            // Ignore auto-repeat, so a held key can't flicker the projector
+            event.preventDefault();
+            if (!event.repeat) toggleBlack();
+        } else if ((event.key === 'p' || event.key === 'P') && !event.metaKey && !event.ctrlKey) {
+            event.preventDefault();
+            openPresenter();
         } else if (event.key === 't' || event.key === 'T') {
             event.preventDefault();
             toggleTheme();
@@ -208,29 +227,83 @@ function handleKeyRelease(event) {
 function jumpToNextPassage() {
     // In media mode, advance to next media item
     if (presentationMode === 'media') {
-        if (currentMediaIndex < media.length - 1) {
-            currentMediaIndex++;
-            fadeToNextMedia();
-        }
-        return;
-    }
-    
-    if (currentIndex < passages.length - 1) {
-        currentIndex++;
-        isPartiallyScrolled = false;
-        scrollToVerse(currentIndex);
-        updateVerseStates();
+        goToMedia(currentMediaIndex + 1);
+    } else {
+        goToPassage(currentIndex + 1);
     }
 }
 
+// Back to the previous passage or media item (Shift+Space)
 function navigatePrevious() {
-    // In media mode, go back to previous media item
     if (presentationMode === 'media') {
-        if (currentMediaIndex > 0) {
-            currentMediaIndex--;
-            fadeToNextMedia();
-        }
+        goToMedia(currentMediaIndex - 1);
+    } else {
+        goToPassage(currentIndex - 1);
     }
+}
+
+// Put a passage on screen, from anywhere: either mode, any distance.
+// Out-of-range indexes are ignored, so Space stays put at the ends.
+function goToPassage(index) {
+    if (!passages[index]) return;
+
+    const isNeighbour = Math.abs(index - currentIndex) <= 1;
+    currentIndex = index;
+    isPartiallyScrolled = false;
+    updateVerseStates();
+
+    if (presentationMode === 'media') {
+        presentationMode = 'scripture';
+        showScriptureMode();
+    } else if (isNeighbour) {
+        scrollToVerse(index);
+    } else {
+        fadeToCurrentVerse();
+    }
+    publishState();
+}
+
+// Put a media item on screen, from anywhere
+function goToMedia(index) {
+    if (!media[index]) return;
+
+    if (presentationMode === 'media') {
+        if (index === currentMediaIndex) return;
+        currentMediaIndex = index;
+        fadeToNextMedia();
+    } else {
+        currentMediaIndex = index;
+        presentationMode = 'media';
+        showMediaMode();
+    }
+    publishState();
+}
+
+// Fade out, land on the current passage, fade back in. Animates the scroll
+// container, not #verses-container, whose opacity belongs to blanking and the
+// mode transitions.
+let jumpFade = null;
+function fadeToCurrentVerse() {
+    const container = getScrollContainer();
+    const opacity = getComputedStyle(container).opacity;
+    if (jumpFade) jumpFade.cancel();
+
+    const leave = container.animate([{ opacity }, { opacity: 0 }],
+        { duration: JUMP_OUT_MS, easing: 'ease-in', fill: 'forwards' });
+    jumpFade = leave;
+
+    leave.finished.then(() => {
+        // Whatever was pressed meanwhile, land on what is current now
+        isPartiallyScrolled = false;
+        hideStickyReference();
+        hideScrollGradient();
+        scrollToVerse(currentIndex, true);
+        jumpFade = container.animate([{ opacity: 0 }, { opacity: 1 }],
+            { duration: JUMP_IN_MS, easing: 'ease-out' });
+        leave.cancel();
+    }).catch(() => {
+        // Cancelled by a newer jump
+    });
 }
 
 // Scroll engine
@@ -542,6 +615,15 @@ function toggleBlank() {
             stickyRef.classList.remove('hidden');
         }
     }
+    publishState();
+}
+
+// Fade the whole screen to black and back. Navigation keeps working
+// underneath, so the next item can be lined up unseen.
+function toggleBlack() {
+    isBlack = !isBlack;
+    document.getElementById('blackout').classList.toggle('visible', isBlack);
+    publishState();
 }
 
 // Toggle theme (light/dark)
@@ -555,6 +637,25 @@ function toggleTheme() {
     }
 }
 
+// What Space and Shift+M would show next, as { track, index }, or null for
+// nothing. The presenter view labels these items, and Shift+M itself uses
+// this, so the labels can't disagree with the keys.
+function nextOnSpace() {
+    const [track, items, index] = presentationMode === 'media'
+        ? ['media', media, currentMediaIndex]
+        : ['scripture', passages, currentIndex];
+    return index + 1 < items.length ? { track, index: index + 1 } : null;
+}
+
+function nextOnSwitch() {
+    if (media.length === 0) return null;
+    if (presentationMode === 'media') {
+        return { track: 'scripture', index: Math.min(currentIndex + 1, passages.length - 1) };
+    }
+    const index = hasShownMedia ? currentMediaIndex + 1 : currentMediaIndex;
+    return { track: 'media', index: Math.min(index, media.length - 1) };
+}
+
 // Toggle presentation mode between scripture and media. With advance, the
 // stack being switched to moves on one item first (staying put at its end).
 function togglePresentationMode(advance = false) {
@@ -564,19 +665,9 @@ function togglePresentationMode(advance = false) {
     }
 
     if (presentationMode === 'scripture') {
-        if (advance && hasShownMedia && currentMediaIndex < media.length - 1) {
-            currentMediaIndex++;
-        }
-        presentationMode = 'media';
-        showMediaMode();
+        goToMedia(advance ? nextOnSwitch().index : currentMediaIndex);
     } else {
-        if (advance && currentIndex < passages.length - 1) {
-            currentIndex++;
-            isPartiallyScrolled = false;
-            updateVerseStates();
-        }
-        presentationMode = 'scripture';
-        showScriptureMode();
+        goToPassage(advance ? nextOnSwitch().index : currentIndex);
     }
 }
 
@@ -726,6 +817,7 @@ function createMediaImage(item) {
 // Render the current media item
 function renderCurrentMedia() {
     const mediaContainer = document.getElementById('media-container');
+    mediaFadeRequest++; // drop any crossfade still waiting on its image
 
     if (currentMediaIndex < 0 || currentMediaIndex >= media.length) {
         mediaContainer.innerHTML = '<div class="media-error">No media available</div>';
@@ -775,6 +867,7 @@ function fadeToNextMedia() {
 
 // Update mode indicator UI
 function updateModeIndicator() {
+    publishState();
     const indicator = document.getElementById('mode-indicator');
     const indicatorText = document.getElementById('mode-indicator-text');
 
@@ -1100,10 +1193,12 @@ async function loadFileList() {
     }
 }
 
-// Load a specific passage file
-async function loadPassageFile(filename) {
+// Load a specific passage file. onError replaces the alert when the request
+// came from the presenter view, so no dialog appears on the projector.
+async function loadPassageFile(filename, onError = alert) {
     try {
-        const response = await fetch(`/api/passages/${filename}`);
+        const response = await fetch(`/api/passages/${encodeURIComponent(filename)}`);
+        if (!response.ok) throw new Error(`Server returned ${response.status}`);
         const data = await response.json();
 
         if (Array.isArray(data)) {
@@ -1150,11 +1245,11 @@ async function loadPassageFile(filename) {
         scrollToVerse(0, true);
         updateCurrentFileName();
 
-        // Close the file browser.
-        toggleFileBrowser();
+        // Close the file browser (never open when the presenter view asked)
+        if (isFileBrowserOpen) toggleFileBrowser();
     } catch (error) {
         console.error('Error loading passage file:', error);
-        alert('Failed to load passage file.');
+        onError('Failed to load passage file.');
     }
 }
 
@@ -1193,6 +1288,146 @@ function updateCurrentFileName() {
     if (currentFileDisplay) {
         currentFileDisplay.textContent = currentFileName || 'None (using default passages)';
     }
+}
+
+// Presenter link
+// ==============
+// presenter.html, in a second window of the same browser, shows both tracks
+// and can drive this one over a BroadcastChannel (no server involved). This
+// window owns all the state: it publishes what it is showing and accepts
+// commands, and works exactly the same with no presenter open.
+//
+//   presenter -> here:  { type: 'ping' }
+//                       { type: 'key', phase: 'down'|'up', key, shiftKey, repeat }
+//                       { type: 'goto', track: 'scripture'|'media', index }
+//                       { type: 'load', filename }
+//                       { type: 'black' } | { type: 'release' }
+//   here -> presenter:  { type: 'state', ... } | { type: 'progress', progress }
+//                       { type: 'error', message } | { type: 'bye' }
+//
+// Every message carries this window's id in `scroller`, except a ping, which
+// any scroller window answers.
+const PRESENTER_KEYS = [' ', 'ArrowDown', 'ArrowUp', 'ArrowRight', 'b', 'B', 'm', 'M', 't', 'T', '.'];
+const PROGRESS_INTERVAL_MS = 100;
+const scrollerId = Math.random().toString(36).slice(2);
+let presenterChannel = null;
+let presenterWindow = null;
+let publishQueued = false;
+let progressTimer = null;
+
+function initPresenterLink() {
+    if (!('BroadcastChannel' in window)) return;
+
+    presenterChannel = new BroadcastChannel('scripture-scroller');
+    presenterChannel.addEventListener('message', event => handlePresenterMessage(event.data));
+    window.addEventListener('pagehide', () => sendToPresenter({ type: 'bye' }));
+    window.addEventListener('pageshow', publishState);
+    document.addEventListener('visibilitychange', publishState);
+
+    // The scroll event covers the engine and the mouse wheel alike
+    getScrollContainer().addEventListener('scroll', () => {
+        if (progressTimer !== null) return;
+        progressTimer = setTimeout(() => {
+            progressTimer = null;
+            sendToPresenter({ type: 'progress', progress: passageProgress() });
+        }, PROGRESS_INTERVAL_MS);
+    }, { passive: true });
+
+    publishState();
+}
+
+function sendToPresenter(message) {
+    if (presenterChannel) presenterChannel.postMessage({ ...message, scroller: scrollerId });
+}
+
+// Send the full state once the current key press has finished changing it
+function publishState() {
+    if (!presenterChannel || publishQueued) return;
+    publishQueued = true;
+    queueMicrotask(() => {
+        publishQueued = false;
+        sendToPresenter({
+            type: 'state',
+            file: currentFileName,
+            passages: passages.map(({ ref, text }) => ({ ref, opening: openingWords(text) })),
+            media: media.map(({ src, alt }) => ({ src, alt })),
+            track: presentationMode,
+            passageIndex: currentIndex,
+            mediaIndex: currentMediaIndex,
+            nextOnSpace: nextOnSpace(),
+            nextOnSwitch: nextOnSwitch(),
+            progress: passageProgress(),
+            blanked: isBlanked,
+            black: isBlack,
+            mode: currentMode,
+            visible: document.visibilityState === 'visible'
+        });
+    });
+}
+
+// Start of a passage as plain text; the presenter shows one line of it
+function openingWords(html) {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    return template.content.textContent.replace(/\s+/g, ' ').trim().slice(0, 200);
+}
+
+// How far through the current passage we've scrolled, 0 to 1; null if it all
+// fits on screen
+function passageProgress() {
+    if (presentationMode !== 'scripture') return null;
+    const bounds = getPassageBounds();
+    if (!bounds || bounds.max - bounds.min <= 1) return null;
+    const progress = (getScrollContainer().scrollTop - bounds.min) / (bounds.max - bounds.min);
+    return Math.min(Math.max(progress, 0), 1);
+}
+
+function handlePresenterMessage(message) {
+    if (message.type === 'ping') {
+        publishState();
+        return;
+    }
+    if (message.scroller !== scrollerId) return;
+
+    if (message.type === 'release') {
+        releaseScrollKeys();
+        return;
+    }
+
+    // Leave the page alone while someone is editing it
+    if (currentMode !== 'normal') return;
+
+    if (message.type === 'key' && PRESENTER_KEYS.includes(message.key)) {
+        const event = { key: message.key, shiftKey: message.shiftKey, repeat: message.repeat, preventDefault() {} };
+        if (message.phase === 'up') {
+            handleKeyRelease(event);
+        } else {
+            handleKeyPress(event);
+        }
+    } else if (message.type === 'goto') {
+        if (message.track === 'media') {
+            goToMedia(message.index);
+        } else {
+            goToPassage(message.index);
+        }
+    } else if (message.type === 'black') {
+        toggleBlack();
+    } else if (message.type === 'load') {
+        loadPassageFile(message.filename, text => sendToPresenter({ type: 'error', message: text }));
+    }
+}
+
+// Open the presenter view, or bring it forward (P)
+function openPresenter() {
+    if (!presenterWindow || presenterWindow.closed) {
+        // Set when the presenter view launched this window
+        presenterWindow = window.opener;
+    }
+    if (presenterWindow && !presenterWindow.closed) {
+        presenterWindow.focus();
+        return;
+    }
+    presenterWindow = window.open('presenter.html', 'scripture-presenter', 'popup,width=1440,height=860');
 }
 
 // Initialize when DOM is ready
