@@ -497,7 +497,7 @@ function build(deck, deckPath, options = {}) {
   // fills the frame (cropping as needed). For the hosted case, where the art
   // loads cross-origin, html2canvas's useCORS: true (set in the template's export
   // call) re-fetches each background with crossOrigin="anonymous", so S3's CORS
-  // headers (infra/s3.tf) keep the export canvas untainted. No per-element
+  // headers keep the export canvas untainted. No per-element
   // attribute is needed — the div carries none — and the same-origin default
   // needs nothing at all.
 

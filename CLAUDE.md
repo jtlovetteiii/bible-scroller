@@ -22,7 +22,7 @@ This is a web application with a Node.js backend and vanilla JavaScript frontend
 
 The repo is **public**, so it carries only code and our own samples. The song
 library, template backgrounds and styles, passages and dated decks, outlines, and
-the agent's state/credentials, and the Terraform (`infra/`) live in the directory named by `SCROLLER_DATA_DIR`
+the agent's state/credentials live in the directory named by `SCROLLER_DATA_DIR`
 (root `.env`), which **mirrors the repo layout**: `songs/x.md` means
 `$SCROLLER_DATA_DIR/songs/x.md`. Resolve it with `node scripts/data-path.js`
 (Node: `require('./scripts/data-path')`; Python: `config.DATA_DIR`); unset means

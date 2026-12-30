@@ -56,15 +56,6 @@ Thumbs.db
 .beads/backup/
 .beads/embeddeddolt/
 
-# Terraform lives in the data dir (infra/): it names real AWS resources.
-/infra/
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfvars
-*.tfvars.json
-crash.log
-
 # Illustrations extracted from outlines by scripts/read-outline.js
 passages/*/illustrations/
 
@@ -77,5 +68,6 @@ passages/*/illustrations/
 !/templates/slides-template.html
 /passages/*/
 /outlines/
+/infra/
 /tests/fixtures/data/passages/
 /examples/flowcharts.md
