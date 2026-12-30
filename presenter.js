@@ -20,8 +20,11 @@ let drawnDeck = '';              // what the tiles were built from
 let drawnPosition = '';
 let projectorWindow = window.opener;
 let errorTimer = null;
+// Media columns picked with the size slider; 0 means as many as fit best
+let chosenColumns = Number(localStorage.getItem('presenter-media-columns')) || 0;
 
 const $ = id => document.getElementById(id);
+const sizeSlider = document.querySelector('#tile-size input');
 const tracks = {
     scripture: { section: $('scripture'), items: $('scripture').querySelector('.items') },
     media: { section: $('media'), items: $('media').querySelector('.items') }
@@ -224,15 +227,30 @@ function fitTracks() {
         if (needed <= height || next < MIN_THUMB) break;
         columns++;
     }
-    root.setProperty('--columns', columns);
+
+    // The slider counts columns removed from the best fit, so every step
+    // visibly enlarges the tiles whatever the window size
+    const shown = chosenColumns ? Math.min(chosenColumns, columns) : columns;
+    root.setProperty('--columns', shown);
+    sizeSlider.max = columns - 1;
+    sizeSlider.value = columns - shown;
 }
 
-function followCurrent() {
+sizeSlider.addEventListener('input', () => {
+    const removed = Number(sizeSlider.value);
+    chosenColumns = removed ? Number(sizeSlider.max) + 1 - removed : 0;
+    localStorage.setItem('presenter-media-columns', chosenColumns);
+    fitTracks();
+    followCurrent('instant');
+});
+sizeSlider.addEventListener('change', () => sizeSlider.blur());
+
+function followCurrent(behavior = 'smooth') {
     for (const { items } of Object.values(tracks)) {
         const current = items.querySelector('.current');
         if (!current || items.scrollHeight <= items.clientHeight) continue;
         const offset = current.getBoundingClientRect().top - items.getBoundingClientRect().top + items.scrollTop;
-        items.scrollTo({ top: offset - items.clientHeight / 3, behavior: 'smooth' });
+        items.scrollTo({ top: offset - items.clientHeight / 3, behavior });
     }
 }
 
@@ -245,7 +263,10 @@ window.addEventListener('resize', () => {
 // ========
 
 // Clicking must never leave focus on a button, or Space would press it again
-document.addEventListener('mousedown', event => event.preventDefault());
+// (the size slider is exempt: preventing its mousedown would stop it dragging)
+document.addEventListener('mousedown', event => {
+    if (event.target !== sizeSlider) event.preventDefault();
+});
 
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape') closeFileMenu();

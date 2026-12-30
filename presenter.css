@@ -1,5 +1,6 @@
 /* Presenter view: dense and dark, readable at a glance from a side monitor */
 :root {
+    color-scheme: dark;
     --bg: #14161b;
     --panel: #1b1e25;
     --raised: #262a33;
@@ -117,7 +118,10 @@ h2 {
 }
 .track.on-screen .live { display: inline; }
 body.black .live { background: var(--bad); color: #fff; }
-body.disconnected main { opacity: .45; }
+body.disconnected :is(main, footer) { opacity: .45; }
+
+#tile-size { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--muted); }
+#tile-size input { width: 110px; height: 14px; accent-color: var(--media); cursor: pointer; }
 
 .items { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 8px; }
 .item { position: relative; cursor: pointer; border-radius: 4px; }
@@ -163,6 +167,8 @@ body.disconnected main { opacity: .45; }
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     gap: 8px;
     align-content: start;
+    grid-auto-rows: max-content; /* full-height tiles: overflow and scroll, never squash */
+    scrollbar-gutter: stable;    /* so a scrollbar appearing can't change the fit */
 }
 #media .item { border: 2px solid transparent; background: var(--panel); overflow: hidden; }
 #media .item:hover { border-color: var(--line); }
@@ -176,10 +182,11 @@ body.disconnected main { opacity: .45; }
 footer {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 18px;
-    padding: 6px 12px;
-    background: var(--panel);
-    border-top: 1px solid var(--line);
-    color: var(--muted);
+    align-items: center;
+    gap: 6px 18px;
+    padding: 8px 12px;
+    background: #33290f;
+    border-top: 2px solid var(--warn);
     font-size: 12px;
 }
+footer strong { color: var(--warn); font-size: 13px; }

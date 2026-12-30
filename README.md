@@ -142,6 +142,7 @@ A second window for the operator's monitor, showing every verse and slide at onc
 
 - **Click any verse or slide** to show it immediately. Space then continues from there.
 - Navigation keys work the same from either window. Edit and Style stay in the scroller.
+- The **Size** slider enlarges the slide tiles; scroll the panel to see the rest.
 - The `SPACE` and `⇧M` labels mark what those keys would show next.
 - The date at top left loads another service without showing the file list on the projector.
 - Both windows must be in the same browser on the same computer. The scroller keeps working if the presenter view is closed.
