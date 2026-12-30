@@ -56,9 +56,8 @@ Thumbs.db
 .beads/backup/
 .beads/embeddeddolt/
 
-# Terraform (infra/) — provider binaries and local state cache.
-# .terraform.lock.hcl is deliberately NOT ignored: it pins provider hashes and
-# belongs in git. Real state lives in the S3 backend, not on disk.
+# Terraform lives in the data dir (infra/): it names real AWS resources.
+/infra/
 .terraform/
 *.tfstate
 *.tfstate.*

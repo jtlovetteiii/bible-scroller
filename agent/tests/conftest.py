@@ -1,13 +1,21 @@
 from __future__ import annotations
 
 import dataclasses
+import os
 import re
 from typing import Any
 
 import pytest
 
-from email_agent.config import Config
-from email_agent.store import StateStore
+# Set before email_agent.config is imported: it load_dotenv()s the real .env,
+# which never overrides a variable that is already set. Tests must neither need
+# nor touch the real bucket.
+os.environ["DECK_BASE_URL"] = "https://example-deck-bucket.s3.us-east-1.amazonaws.com"
+os.environ["DECK_BUCKET"] = "example-deck-bucket"
+os.environ["AGENT_IAM_USER"] = "example-agent"
+
+from email_agent.config import Config  # noqa: E402
+from email_agent.store import StateStore  # noqa: E402
 
 
 # --- Fake Gmail -------------------------------------------------------------

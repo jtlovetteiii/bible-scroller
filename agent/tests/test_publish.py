@@ -103,6 +103,18 @@ def test_origin_trailing_slash_does_not_double_up(monkeypatch):
     assert cfg.deck_asset_base() == "https://decks.example.org/templates/service"
 
 
+def test_publish_without_settings_fails_by_name(deck: Path, monkeypatch):
+    import dataclasses
+
+    import email_agent.publish as pub
+
+    monkeypatch.setattr(pub, "config", dataclasses.replace(config, deck_bucket=""))
+    s3 = FakeS3()
+    with pytest.raises(PublishError, match="DECK_BUCKET"):
+        publish_deck(deck, client=s3, runner=FakeRunner())
+    assert s3.puts == []
+
+
 # --- render ----------------------------------------------------------------
 
 

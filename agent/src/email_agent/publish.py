@@ -105,6 +105,10 @@ def publish_deck(
     runner: Any = subprocess.run,
 ) -> dict[str, str]:
     """Render `deck_path` for hosting, upload one HTML object, return its URL."""
+    try:
+        config.require_deck_settings()
+    except RuntimeError as exc:
+        raise PublishError(str(exc)) from exc
     date = deck_date(deck_path)
     key = config.deck_key(date)
     s3 = _s3_client(client)

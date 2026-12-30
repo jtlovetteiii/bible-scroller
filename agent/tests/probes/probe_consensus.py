@@ -43,9 +43,8 @@ from email_agent.lyrics import (  # noqa: E402
 from probe_intermediary import DECOYS, PROSE, build_email  # noqa: E402
 import fixture_0726  # noqa: E402
 
-#: Volatile. Tailnet address survives Thomas being away from the LAN; the
-#: 192.168.x address does not. Never hardcode either into production.
-BASE_URL = os.getenv("LOCAL_LLM_BASE_URL", "http://100.66.185.49:8080")
+#: Set LOCAL_LLM_BASE_URL to the model host; never commit its real address.
+BASE_URL = os.getenv("LOCAL_LLM_BASE_URL", "http://localhost:8080")
 MODEL = os.getenv("LOCAL_LLM_MODEL", "Bonsai-27B-Q1_0.gguf")
 
 

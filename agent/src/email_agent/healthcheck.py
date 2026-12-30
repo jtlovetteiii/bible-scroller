@@ -34,7 +34,10 @@ from .gmail_client import gmail_service
 #: The ONLY identity allowed to publish. Root or a personal profile is a FAIL,
 #: not a pass: both can write to the bucket, which is exactly why they mask a
 #: broken credential chain instead of exposing it.
-AGENT_ARN_SUFFIX = ":user/cbc-wilm-agent"
+#: The name comes from AGENT_IAM_USER (.env), not from this public repo.
+def agent_arn_suffix() -> str:
+    return f":user/{config.agent_iam_user}"
+
 
 #: One fixed key, overwritten on every run. The agent user has ListBucket /
 #: GetObject / PutObject and deliberately NOT DeleteObject (bs-crp), so the
@@ -96,6 +99,15 @@ def check_aws(*, sts: Any | None = None, s3: Any | None = None) -> list[str]:
     """Print OK/FAIL lines for AWS; return a list of failure strings (empty == healthy)."""
     failures: list[str] = []
 
+    # First, and fatal: with no user name the identity check below has nothing to
+    # compare against, and must never be allowed to pass vacuously.
+    try:
+        config.require_deck_settings()
+    except RuntimeError as exc:
+        failures.append(f"aws: {exc}")
+        print(f"FAIL  aws: {exc}")
+        return failures
+
     try:
         sts_client, s3_client = _aws_clients(sts, s3)
     except Exception as exc:  # noqa: BLE001
@@ -112,10 +124,11 @@ def check_aws(*, sts: Any | None = None, s3: Any | None = None) -> list[str]:
         print("      -> no usable AWS credentials; publishing will fail mid-run")
         return failures
 
-    if not arn.endswith(AGENT_ARN_SUFFIX):
-        failures.append(f"aws: wrong identity — expected *{AGENT_ARN_SUFFIX}, got {arn}")
+    expected = agent_arn_suffix()
+    if not arn.endswith(expected):
+        failures.append(f"aws: wrong identity — expected *{expected}, got {arn}")
         print("FAIL  aws: wrong identity")
-        print(f"      -> expected an Arn ending in {AGENT_ARN_SUFFIX}")
+        print(f"      -> expected an Arn ending in {expected}")
         print(f"      -> actual   {arn}")
         print("      -> env vars outrank ~/.aws/credentials: check AWS_PROFILE /")
         print("         AWS_ACCESS_KEY_ID. Publishing as this identity may WORK and")

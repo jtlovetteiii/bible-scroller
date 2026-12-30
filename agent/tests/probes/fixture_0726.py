@@ -68,7 +68,7 @@ def minister_lyrics() -> str:
 def full_thread() -> str:
     """The thread as the agent would see it, oldest first."""
     return (
-        "From: Quentin <minister@example.org>\n"
+        "From: Minister of Music <minister@example.org>\n"
         "Subject: Slides for Sunday\n\n"
         f"{initial_request()}\n\n"
         "---\n\n"
@@ -76,7 +76,7 @@ def full_thread() -> str:
         "Subject: Re: Slides for Sunday\n\n"
         f"{agent_first_reply()}\n\n"
         "---\n\n"
-        "From: Quentin <minister@example.org>\n"
+        "From: Minister of Music <minister@example.org>\n"
         "Subject: Re: Slides for Sunday\n\n"
         f"{minister_lyrics()}\n"
     )

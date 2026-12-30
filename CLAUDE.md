@@ -22,7 +22,7 @@ This is a web application with a Node.js backend and vanilla JavaScript frontend
 
 The repo is **public**, so it carries only code and our own samples. The song
 library, template backgrounds and styles, passages and dated decks, outlines, and
-the agent's state/credentials live in the directory named by `SCROLLER_DATA_DIR`
+the agent's state/credentials, and the Terraform (`infra/`) live in the directory named by `SCROLLER_DATA_DIR`
 (root `.env`), which **mirrors the repo layout**: `songs/x.md` means
 `$SCROLLER_DATA_DIR/songs/x.md`. Resolve it with `node scripts/data-path.js`
 (Node: `require('./scripts/data-path')`; Python: `config.DATA_DIR`); unset means
@@ -42,6 +42,11 @@ So write beads as if posting them publicly, and never put these in one:
 - **personal details**: email addresses, phone numbers, members' names, or
   anything about a person beyond their role ("the minister of music")
 - **secrets** (tokens, keys, credential paths with real values)
+- **infrastructure identifiers**: AWS account IDs, bucket and IAM names, LAN or
+  tailnet addresses. Write `<deck-bucket>`, `<proxy-host>` and so on
+
+The last rule covers tracked files too: real values go in `.env` or the data dir,
+with no hardcoded default in code.
 
 If a bead already holds any of these, redact it in place (`bd update --notes`,
 following the notes-overwrite rule in `bd memories`). Note that this only fixes

@@ -89,16 +89,21 @@ class Config:
     #: evaluated once at import and would make a later `Config()` ignore the
     #: environment (see `subject_pattern` above, same reason).
     deck_base_url: str = field(
-        default_factory=lambda: os.getenv(
-            "DECK_BASE_URL",
-            "https://cbc-wilm-agent-public.s3.us-east-1.amazonaws.com",
-        )
+        default_factory=lambda: os.getenv("DECK_BASE_URL", "").strip()
     )
     #: Bucket the publish tool writes to. Named separately from `deck_base_url`
     #: because the two stop being derivable from each other the moment a CDN or
     #: custom domain fronts the bucket.
+    #:
+    #: This, `deck_base_url` and `agent_iam_user` have NO default: they name one
+    #: church's AWS resources and this repo is public. Empty means "not
+    #: configured"; `require_deck_settings` turns that into a named error.
     deck_bucket: str = field(
-        default_factory=lambda: os.getenv("DECK_BUCKET", "cbc-wilm-agent-public")
+        default_factory=lambda: os.getenv("DECK_BUCKET", "").strip()
+    )
+    #: The only IAM user allowed to publish; healthcheck asserts it.
+    agent_iam_user: str = field(
+        default_factory=lambda: os.getenv("AGENT_IAM_USER", "").strip()
     )
     #: Key prefix for published decks. Paths are PERMANENT: an emailed link lives
     #: in the mailbox forever, so this changing means old links rot.
@@ -196,8 +201,30 @@ class Config:
     #: that something went wrong.
     max_attempts_per_message: int = int(os.getenv("AGENT_MAX_ATTEMPTS", "3"))
 
+    def missing_deck_settings(self) -> list[str]:
+        """Names of the publishing env vars that are not set."""
+        settings = {
+            "DECK_BASE_URL": self.deck_base_url,
+            "DECK_BUCKET": self.deck_bucket,
+            "AGENT_IAM_USER": self.agent_iam_user,
+        }
+        return [name for name, value in settings.items() if not value]
+
+    def require_deck_settings(self) -> None:
+        """Fail by name rather than with a relative URL or a boto3 bucket error."""
+        missing = self.missing_deck_settings()
+        if missing:
+            raise RuntimeError(
+                f"{', '.join(missing)} not set — add to .env at the repo root "
+                "(see .env.example)"
+            )
+
     @property
     def _origin(self) -> str:
+        if not self.deck_base_url:
+            raise RuntimeError(
+                "DECK_BASE_URL not set — add to .env at the repo root (see .env.example)"
+            )
         return self.deck_base_url.rstrip("/")
 
     def deck_key(self, service_date: str) -> str:

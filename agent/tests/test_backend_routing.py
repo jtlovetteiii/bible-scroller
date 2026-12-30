@@ -22,7 +22,7 @@ def _config(**overrides) -> Config:
     return dataclasses.replace(Config(), **overrides)
 
 
-PROXY = "http://192.168.0.48:9223"
+PROXY = "http://proxy.example:9223"
 
 
 # --- Default path: nothing changes ------------------------------------------

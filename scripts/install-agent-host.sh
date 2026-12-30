@@ -7,7 +7,8 @@
 #
 # The operator's whole job is three steps:
 #   1. git clone this repo somewhere permanent
-#   2. create the `cbc-wilm-agent` AWS profile by hand (aws configure --profile ...)
+#   2. fill in .env (see .env.example) and create the AWS profile named by its
+#      AGENT_IAM_USER by hand (aws configure --profile ...)
 #   3. run this script
 #
 # IDEMPOTENCY IS THE POINT. thomas re-runs this whenever anything changes, so
@@ -39,12 +40,12 @@ readonly UNIT_DIR="/etc/systemd/system"
 readonly NODE_MAJOR_MIN=18
 readonly NODE_MAJOR_INSTALL=20      # NodeSource LTS line to install when node is missing/old
 readonly PY_MIN="3.11"              # must match agent/pyproject.toml requires-python
-readonly AWS_PROFILE_NAME="cbc-wilm-agent"
 readonly EXAMPLE_DECK="examples/2026-06-28.deck.json"
 
 REPO=""
 SERVICE_USER=""
 SERVICE_HOME=""
+AWS_PROFILE_NAME=""  # AGENT_IAM_USER from .env; set in the Credentials step
 CHECK_ONLY=0
 CHANGES=0            # count of things a --check run would change
 TMPDIR_SELF=""
@@ -417,6 +418,17 @@ else
   ok "$ENV_FILE is ${SERVICE_USER}:0600"
 fi
 
+# Publishing settings have no defaults in the code (the repo is public), so a
+# missing one would only surface at publish time, after the deck is built.
+for key in DECK_BASE_URL DECK_BUCKET AGENT_IAM_USER; do
+  [ -n "$(env_value "$key" || true)" ] || die \
+    "$key is missing or empty in $ENV_FILE." \
+    "The agent cannot publish decks without it. See .env.example."
+done
+ok ".env declares DECK_BASE_URL, DECK_BUCKET and AGENT_IAM_USER"
+AWS_PROFILE_NAME="$(env_value AGENT_IAM_USER)"
+readonly AWS_PROFILE_NAME
+
 # --- AWS: the operator's step 2. We verify, we do not create. ---
 AWS_CREDS="$SERVICE_HOME/.aws/credentials"
 if [ -f "$AWS_CREDS" ] && grep -qE "^\[${AWS_PROFILE_NAME}\]" "$AWS_CREDS"; then
@@ -643,7 +655,7 @@ fi
 # exists to prevent: everything green until fifteen minutes before a service.
 #
 # healthcheck already covers Claude auth, Gmail (a live API call + send scope)
-# and AWS (sts:GetCallerIdentity asserted to be *:user/cbc-wilm-agent, plus a
+# and AWS (sts:GetCallerIdentity asserted to be *:user/$AGENT_IAM_USER, plus a
 # real Put+Get against the bucket). Do not duplicate it here — call it.
 # ---------------------------------------------------------------------------
 

@@ -216,6 +216,7 @@ $SCROLLER_DATA_DIR/
 ├── templates/      # service/, sermon-*/, quote-*/ (backgrounds, template.css/json)
 ├── passages/       # passage JSON, <date>/ decks, previews and slide images
 ├── outlines/       # sermon outlines
+├── infra/          # Terraform for the deck bucket and its IAM
 └── agent/state.db  # plus token.json, gmail_credentials.json
 ```
 
@@ -276,27 +277,29 @@ A few things worth keeping straight:
 
 Generated decks are published to a public S3 bucket rather than served off the
 agent host (see `specs/deck-publishing.md`). That bucket and its IAM are
-**managed by Terraform in `infra/`** — don't click it together in the console, or
-the next `terraform apply` will fight you.
+**managed by Terraform, kept in the data dir** (`$SCROLLER_DATA_DIR/infra/`)
+because it names real AWS resources and this repo is public. Don't change them in
+the console, or the next `terraform apply` will fight you.
 
 ```bash
-cd infra
+cd "$(node scripts/data-path.js)/infra"
 export AWS_PROFILE=<your-profile>   # the S3 backend needs this too, not just the provider
 terraform plan
 ```
 
-What it creates:
+What it creates (and what your own setup needs, if you are building one):
 
-- **`cbc-wilm-agent-public`** — the deck bucket, configured as a static website.
+- **The deck bucket** (`DECK_BUCKET`), configured as a static website.
   ACLs are disabled (`BucketOwnerEnforced`); public read comes from a **bucket
   policy** granting anonymous `s3:GetObject`. Consequence worth knowing: uploads
   must **not** pass `--acl public-read`, which now hard-fails. Objects are public
   by virtue of the policy alone.
-- **`cbc-wilm-agent-publisher`** — an IAM policy scoped to this one bucket:
+- **A publisher policy** — an IAM policy scoped to this one bucket:
   `ListBucket`, `GetObject`, `PutObject`. No `DeleteObject`, so an unattended run
   that goes wrong can't unmake past services. Add it if pruning is ever needed.
-- **`cbc-wilm-agent`** — a dedicated IAM user with that policy attached
-  directly, so the agent can be revoked and audited apart from any human.
+- **The agent's IAM user** (`AGENT_IAM_USER`) — a dedicated user with that
+  policy attached directly, so the agent can be revoked and audited apart from
+  any human.
 - **CORS** (`GET`/`HEAD`, any origin) so a deck rendered *outside* the bucket —
   a local preview built with `--asset-base` pointing at S3 — can load template
   images without tainting the html2canvas canvas and breaking Export. Decks
@@ -307,8 +310,8 @@ What it creates:
 `DECK_BASE_URL` must be the bucket's **REST** endpoint over **https**:
 
 ```
-https://cbc-wilm-agent-public.s3.us-east-1.amazonaws.com     ← yes
-http://cbc-wilm-agent-public.s3-website-us-east-1.amazonaws.com   ← no
+https://<bucket>.s3.<region>.amazonaws.com          ← yes
+http://<bucket>.s3-website-<region>.amazonaws.com   ← no
 ```
 
 This bit is a trap, so it's worth knowing why. That origin is baked into every
@@ -320,7 +323,7 @@ endpoints cannot serve `https` at all, which is what rules them out.
 
 `https` is safe from either endpoint: mixed-content blocking only applies to
 insecure subresources on a secure page, never the reverse. The website
-configuration still exists in `infra/` and is harmless — nothing depends on its
+configuration still exists in the Terraform and is harmless — nothing depends on its
 index-document suffix, because published decks are always explicit
 `.../index.html` paths.
 
@@ -372,8 +375,9 @@ uploads *that*; your local preview is untouched.
 Exactly **one HTML object** goes up per deck — templates sync separately and
 rarely (`bs-tiz.11`), and there are no per-deck images.
 
-Configuration is three env vars (see `.env.example`): `DECK_BASE_URL` (the public
-origin everything hangs off), `DECK_BUCKET`, and `DECK_PREFIX`. Published paths
+Configuration is env vars (see `.env.example`): `DECK_BASE_URL` (the public
+origin everything hangs off), `DECK_BUCKET` and `AGENT_IAM_USER` are required and
+have no defaults; `DECK_PREFIX` is optional. Published paths
 are `<prefix>/<date>/index.html` and are **permanent by design** — an emailed link
 lives in the minister's mailbox forever, so a date-keyed scheme lets a future
 CloudFront + custom domain keep old links working. Re-publishing a date replaces
@@ -385,10 +389,10 @@ the deck at the same URL, which is what you want after a correction.
 `aws_iam_access_key` resource writes the secret into the state file, where it
 would live forever. So after `terraform apply`:
 
-1. Create an access key for the `cbc-wilm-agent` user in the IAM console.
+1. Create an access key for the agent's IAM user in the IAM console.
 2. Put it **only** in the agent host's environment (systemd `EnvironmentFile`,
    `0600`, root-owned — not a `.env` in this repo).
-3. Verify with `aws sts get-caller-identity` that you get `cbc-wilm-agent` back
+3. Verify with `aws sts get-caller-identity` that you get that user back
    and not some other identity.
 
 The plan showing a user with no key is correct, not half-finished — Terraform
@@ -397,7 +401,7 @@ doesn't track keys and won't report drift on one.
 Why a user with a key instead of a role: the agent runs on a self-hosted always-on
 box (`specs/email-agent.md` §4.6), so there's no EC2 instance profile to source
 temporary credentials from, and a user-assumes-role hop would add a trust policy
-without shrinking the blast radius. The scoping of `cbc-wilm-agent-publisher` is
+without shrinking the blast radius. The scoping of the publisher policy is
 what limits the damage — worst case on a leak is read/write of slide media.
 
 ## 🔧 Development Roadmap

@@ -200,10 +200,9 @@ be large enough that enough specs survive.
 
 ### 3.5 Addresses are volatile
 
-`192.168.0.48` does not route when Thomas is away from the house; a round of tests
-silently reached nothing before this was noticed. The tailnet address at time of
-writing is `100.66.185.49`. An older recorded address (`100.69.94.72`) is stale.
-**Both must be configuration, never hardcoded.**
+The model host's LAN address does not route from outside the house; a round of tests
+silently reached nothing before this was noticed. Its tailnet address does, but has
+already changed once. **Both must be configuration, never hardcoded.**
 
 ---
 

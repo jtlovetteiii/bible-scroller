@@ -162,7 +162,7 @@ test('every background is a cover-filled div, never an <img> that would letterbo
   for (const base of [
     undefined,
     { assetBase: '/some/other/path' },
-    { assetBase: 'https://cbc-wilm-agent-public.s3.us-east-1.amazonaws.com/templates/service' },
+    { assetBase: 'https://example-deck-bucket.s3.us-east-1.amazonaws.com/templates/service' },
   ]) {
     const { html } = build(deck, REFERENCE_DECK, base);
     const divs = [...html.matchAll(/<div class="bg"[^>]*>/g)].map((m) => m[0]);

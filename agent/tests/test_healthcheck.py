@@ -8,12 +8,14 @@ credential that functions.
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 
 from email_agent.config import config
-from email_agent.healthcheck import AGENT_ARN_SUFFIX, PROBE_KEY, check_aws
+from email_agent.healthcheck import PROBE_KEY, agent_arn_suffix, check_aws
 
-AGENT_ARN = "arn:aws:iam::123456789012:user/cbc-wilm-agent"
+AGENT_ARN = "arn:aws:iam::123456789012:user/example-agent"
 ROOT_ARN = "arn:aws:iam::123456789012:root"
 
 
@@ -91,19 +93,19 @@ def test_root_identity_fails(capsys):
     failures = check_aws(sts=FakeSTS(arn=ROOT_ARN), s3=s3)
 
     assert len(failures) == 1
-    assert AGENT_ARN_SUFFIX in failures[0], "the message must name what was expected"
+    assert agent_arn_suffix() in failures[0], "the message must name what was expected"
     assert ROOT_ARN in failures[0], "the message must name what was actually found"
     assert s3.puts == [], "a wrong identity must never be probed against the bucket"
     assert "FAIL" in capsys.readouterr().out
 
 
 def test_wrong_user_fails_naming_expected_and_actual(capsys):
-    other = "arn:aws:iam::999999999999:user/thomas-personal"
+    other = "arn:aws:iam::999999999999:user/someone-else"
     failures = check_aws(sts=FakeSTS(arn=other), s3=FakeS3())
 
     assert len(failures) == 1
     out = capsys.readouterr().out
-    assert AGENT_ARN_SUFFIX in out
+    assert agent_arn_suffix() in out
     assert other in out
     # The foot-gun is the credential chain, so the remedy must be on screen.
     assert "AWS_PROFILE" in out
@@ -111,7 +113,7 @@ def test_wrong_user_fails_naming_expected_and_actual(capsys):
 
 def test_assumed_role_that_merely_contains_the_name_fails():
     """Suffix match, not substring: a role whose path mentions the agent is not the agent."""
-    sneaky = "arn:aws:sts::123456789012:assumed-role/cbc-wilm-agent/session"
+    sneaky = "arn:aws:sts::123456789012:assumed-role/example-agent/session"
     failures = check_aws(sts=FakeSTS(arn=sneaky), s3=FakeS3())
     assert len(failures) == 1
 
@@ -123,6 +125,20 @@ def test_missing_credentials_fail(capsys):
     assert "GetCallerIdentity" in failures[0]
     assert "Unable to locate credentials" in failures[0]
     assert "FAIL" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("field", ["agent_iam_user", "deck_bucket", "deck_base_url"])
+def test_unset_setting_fails_by_name_before_touching_aws(monkeypatch, field):
+    """An empty user name must not turn the identity check into a vacuous pass."""
+    import email_agent.healthcheck as hc
+
+    monkeypatch.setattr(hc, "config", dataclasses.replace(config, **{field: ""}))
+    sts, s3 = FakeSTS(), FakeS3()
+    failures = check_aws(sts=sts, s3=s3)
+
+    assert len(failures) == 1
+    assert field.upper() in failures[0]
+    assert sts.calls == 0 and s3.puts == []
 
 
 # --- Put / Get probe -------------------------------------------------------

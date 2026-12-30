@@ -41,11 +41,11 @@ Go **direct to llama.cpp**, not through UniClaudeProxy — the proxy drops
 `specs/lyric-ingestion.md` §3.2.
 
 ```bash
-LOCAL_LLM_BASE_URL=http://100.66.185.49:8080 \
+LOCAL_LLM_BASE_URL=http://<host>:8080 \
   uv run python -u tests/probes/probe_consensus.py -n 7 --sweep
 ```
 
-The address is volatile — the `192.168.x` one does not route from outside the house.
+The address is volatile, and a LAN one does not route from outside the house.
 
 They exist because the email agent's one unsolved failure mode is that the licensed
 song lyrics the church is entitled to display cannot reliably be put through a
@@ -66,8 +66,8 @@ uv run python tests/probes/probe_copy.py   --backend cloud
 uv run python tests/probes/probe_copy.py   --backend proxy --model gpt-5.6-terra
 ```
 
-The proxy address is read from `FALLBACK_API_BASE_URL` and defaults to the homelab
-UniClaudeProxy. That address is volatile — override it rather than editing the file.
+The proxy address is read from `FALLBACK_API_BASE_URL` and defaults to
+`localhost:9223`. Set it to wherever UniClaudeProxy runs rather than editing the file.
 
 ## What they measured (2026-07-30)
 
@@ -122,7 +122,7 @@ Re-scoring the consensus does not need the model — cache the specs once and it
 offline:
 
 ```bash
-LOCAL_LLM_BASE_URL=http://100.66.185.49:8080 \
+LOCAL_LLM_BASE_URL=http://<host>:8080 \
   uv run python -u tests/probes/probe_consensus.py --fixture 0726 -n 7 \
     --save-specs /tmp/specs.json --out-dir /tmp/gate
 uv run python -u tests/probes/probe_consensus.py --fixture 0726 -n 7 --sweep \

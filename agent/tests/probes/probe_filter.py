@@ -42,8 +42,8 @@ from claude_agent_sdk import (  # noqa: E402
     query,
 )
 
-#: Volatile homelab address — override rather than editing this file.
-PROXY_URL = os.getenv("FALLBACK_API_BASE_URL", "http://192.168.0.48:9223")
+#: Set FALLBACK_API_BASE_URL to the proxy; never commit its real address.
+PROXY_URL = os.getenv("FALLBACK_API_BASE_URL", "http://localhost:9223")
 
 SONGS = ["songs/waymaker.md", "songs/revelation-song.md"]
 

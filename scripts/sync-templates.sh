@@ -66,12 +66,14 @@ command -v aws >/dev/null 2>&1 || {
 # supplies config.
 #
 # The `|| true` is load-bearing: grep exits 1 when the key is absent, and under
-# `set -e` that aborts the script silently, before any output. A .env predating
-# bs-tiz.10 has no DECK_BUCKET line, so this is the common case, not the edge.
+# `set -e` that aborts the script silently, before the error below can say why.
 if [ -z "${DECK_BUCKET:-}" ] && [ -f "$ROOT/.env" ]; then
   DECK_BUCKET="$(grep -E '^[[:space:]]*DECK_BUCKET=' "$ROOT/.env" | tail -1 | cut -d= -f2- | tr -d '"'"'"' \r' || true)"
 fi
-DECK_BUCKET="${DECK_BUCKET:-cbc-wilm-agent-public}"
+[ -n "${DECK_BUCKET:-}" ] || {
+  echo "ERROR: DECK_BUCKET is not set. Add it to $ROOT/.env (see .env.example)." >&2
+  exit 2
+}
 
 count=$(find "$SRC" -maxdepth 1 -name '*.png' | wc -l | tr -d ' ')
 [ "$count" -gt 0 ] || { echo "ERROR: no *.png files in $SRC" >&2; exit 2; }

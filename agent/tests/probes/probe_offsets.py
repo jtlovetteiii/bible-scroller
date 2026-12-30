@@ -39,7 +39,7 @@ from email_agent.lyrics import (  # noqa: E402
 )
 from probe_intermediary import DECOYS, PROSE, build_email  # noqa: E402
 
-PROXY_URL = os.getenv("FALLBACK_API_BASE_URL", "http://192.168.0.48:9223")
+PROXY_URL = os.getenv("FALLBACK_API_BASE_URL", "http://localhost:9223")
 
 
 #: Bonsai spends most of its budget on reasoning tokens the proxy does not surface.

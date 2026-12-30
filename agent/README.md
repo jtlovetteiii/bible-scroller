@@ -21,8 +21,9 @@ On a **Debian/Ubuntu x86_64** box that stays on:
 git clone <repo-url> /srv/bible-scroller
 cd /srv/bible-scroller
 
-# 2. Create the AWS profile by hand — this is the ONE thing the script won't do
-aws configure --profile cbc-wilm-agent      # access key + secret for the IAM user
+# 2. Fill in .env and create the AWS profile by hand — the script does neither
+cp .env.example .env                        # DECK_BASE_URL, DECK_BUCKET, AGENT_IAM_USER, token
+aws configure --profile <AGENT_IAM_USER>    # access key + secret for the IAM user
 
 # 3. Run the installer
 sudo ./scripts/install-agent-host.sh
@@ -120,9 +121,9 @@ probe against the endpoint's `/v1/models`.
 
 ### 2. AWS — the profile you create in step 2
 
-The IAM user `cbc-wilm-agent` can Put/Get/List the deck bucket and deliberately
+The IAM user named by `AGENT_IAM_USER` in `.env` can Put/Get/List the deck bucket and deliberately
 **cannot Delete**. `healthcheck` asserts `sts:GetCallerIdentity` ends in
-`:user/cbc-wilm-agent` and **fails on anything else** — publishing as root would
+`:user/<AGENT_IAM_USER>` and **fails on anything else** — publishing as root would
 *work*, which is exactly why it must be rejected rather than tolerated.
 
 > **The systemd foot-gun this design exists to defuse:** systemd does **not**
@@ -201,7 +202,7 @@ so overlapping runs cannot double-process a thread. Timer overlap is safe.
 ### Notes
 
 - The healthcheck's AWS probe leaves one object at
-  `s3://cbc-wilm-agent-public/_policy-probe/healthcheck.txt`, overwritten on
+  `s3://<DECK_BUCKET>/_policy-probe/healthcheck.txt`, overwritten on
   every run. It **cannot clean itself up** — the agent has no `DeleteObject` by
   design — and the bucket is public-read, so keep the probe body boring.
 - Editing a unit by hand will be reverted on the next install run. Change the
